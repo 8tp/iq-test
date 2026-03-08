@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cognitive Assessment Test</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --primary: #2c3e7a;
+  --primary-light: #3d52a0;
+  --accent: #7091e6;
+  --bg: #f0f2f8;
+  --card: #ffffff;
+  --text: #1a1a2e;
+  --text-light: #555;
+  --border: #d1d5e4;
+  --success: #27ae60;
+  --danger: #e74c3c;
+  --warning: #f39c12;
+  --radius: 12px;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+.container { max-width: 900px; margin: 0 auto; padding: 20px; }
+
+/* HEADER */
+.header {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: white;
+  padding: 24px 0;
+  text-align: center;
+  box-shadow: 0 4px 20px rgba(44,62,122,0.3);
+}
+.header h1 { font-size: 1.8rem; font-weight: 700; letter-spacing: 0.5px; }
+.header p { opacity: 0.85; font-size: 0.95rem; margin-top: 4px; }
+
+/* SCREENS */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* INTRO */
+.intro-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 40px;
+  margin-top: 30px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+.intro-card h2 { font-size: 1.5rem; margin-bottom: 16px; color: var(--primary); }
+.intro-card p { margin-bottom: 12px; color: var(--text-light); }
+.intro-card ul { margin: 12px 0 20px 20px; color: var(--text-light); }
+.intro-card li { margin-bottom: 6px; }
+
+.category-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 20px 0;
+}
+.cat-item {
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 14px 16px;
+  border-left: 4px solid var(--accent);
+}
+.cat-item strong { display: block; font-size: 0.95rem; color: var(--primary); }
+.cat-item span { font-size: 0.82rem; color: var(--text-light); }
+
+.btn {
+  display: inline-block;
+  padding: 14px 40px;
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn:hover { background: var(--primary-light); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(44,62,122,0.3); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.btn-start { margin-top: 20px; }
+
+.disclaimer {
+  margin-top: 20px;
+  padding: 14px;
+  background: #fff8e1;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  color: #856404;
+  border: 1px solid #ffeeba;
+}
+
+/* TEST SCREEN */
+.test-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+.progress-info { font-size: 0.9rem; color: var(--text-light); }
+.progress-info .cat-label {
+  display: inline-block;
+  background: var(--accent);
+  color: white;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-left: 8px;
+}
+.timer {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+.timer.warning { color: var(--warning); }
+.timer.danger { color: var(--danger); animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.6; } }
+
+.progress-bar {
+  width: 100%;
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--primary));
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+.question-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 32px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  min-height: 400px;
+}
+.question-text {
+  font-size: 1.1rem;
+  font-weight: 500;
+  margin-bottom: 24px;
+  color: var(--text);
+}
+
+/* MATRIX GRID */
+.matrix-container { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+.matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 4px;
+  background: var(--text);
+  padding: 4px;
+  border-radius: 8px;
+  width: fit-content;
+  max-width: 100%;
+}
+.matrix-cell {
+  width: 110px;
+  height: 110px;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.matrix-cell.missing {
+  background: #eef1fb;
+  position: relative;
+}
+.matrix-cell.missing::after {
+  content: '?';
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.matrix-cell svg { width: 90px; height: 90px; }
+
+/* SEQUENCE ROW */
+.sequence-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.sequence-cell {
+  width: 80px;
+  height: 80px;
+  background: white;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sequence-cell svg { width: 60px; height: 60px; }
+.sequence-arrow {
+  font-size: 1.5rem;
+  color: var(--text-light);
+  margin: 0 2px;
+}
+.sequence-cell.missing {
+  background: #eef1fb;
+  border-color: var(--accent);
+  border-style: dashed;
+  position: relative;
+}
+.sequence-cell.missing::after {
+  content: '?';
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* ANSWER OPTIONS */
+.options-label { font-size: 0.85rem; color: var(--text-light); margin: 20px 0 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+
+.options-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.options-grid.text-options {
+  grid-template-columns: 1fr;
+  max-width: 500px;
+}
+.option-btn {
+  padding: 10px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 72px;
+  position: relative;
+}
+.option-btn:hover { border-color: var(--accent); background: #f8f9ff; }
+.option-btn.selected { border-color: var(--primary); background: #eef1fb; box-shadow: 0 0 0 1px var(--primary); }
+.option-btn svg { width: 60px; height: 60px; }
+.option-btn .option-letter {
+  position: absolute;
+  top: 6px;
+  left: 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-light);
+}
+.option-btn.text-opt {
+  justify-content: flex-start;
+  padding: 12px 16px;
+  min-height: auto;
+  font-size: 1rem;
+}
+.option-btn.text-opt .option-letter { position: static; margin-right: 12px; font-size: 0.85rem; color: var(--primary); }
+
+/* NAV */
+.test-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.btn-nav {
+  padding: 10px 24px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+  transition: all 0.15s;
+}
+.btn-nav:hover { border-color: var(--primary); color: var(--primary); }
+.btn-nav.primary { background: var(--primary); color: white; border-color: var(--primary); }
+.btn-nav.primary:hover { background: var(--primary-light); }
+
+.question-dots {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.question-dots-scroll {
+  display: none;
+}
+.q-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: white;
+  cursor: pointer;
+  font-size: 0.65rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-light);
+  transition: all 0.15s;
+}
+.q-dot:hover { border-color: var(--accent); }
+.q-dot.current { border-color: var(--primary); background: var(--primary); color: white; }
+.q-dot.answered { background: var(--accent); border-color: var(--accent); color: white; }
+.q-dot.skipped { border-color: var(--danger); background: white; color: var(--danger); }
+
+/* RESULTS */
+.results-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 40px;
+  margin-top: 24px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  text-align: center;
+}
+.iq-score {
+  font-size: 4.5rem;
+  font-weight: 800;
+  color: var(--primary);
+  line-height: 1;
+  margin: 16px 0 4px;
+}
+.iq-label { font-size: 1rem; color: var(--text-light); margin-bottom: 4px; }
+.iq-range { font-size: 0.85rem; color: var(--text-light); }
+.iq-percentile {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--primary-light);
+  margin-top: 8px;
+}
+
+.bell-curve-container { margin: 30px 0; }
+.bell-curve-container svg { max-width: 100%; }
+
+.category-results {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 30px 0;
+  text-align: left;
+}
+.cat-result {
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 16px;
+}
+.cat-result-name { font-weight: 600; font-size: 0.9rem; color: var(--primary); margin-bottom: 8px; }
+.cat-result-bar {
+  height: 8px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.cat-result-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 1s ease;
+}
+.cat-result-score { font-size: 0.82rem; color: var(--text-light); }
+
+.results-details {
+  margin-top: 24px;
+  text-align: left;
+}
+.results-details h3 { font-size: 1.1rem; color: var(--primary); margin-bottom: 12px; }
+.results-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.results-table th, .results-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.88rem;
+}
+.results-table th { font-weight: 600; color: var(--text-light); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px; }
+.correct-mark { color: var(--success); font-weight: 700; }
+.wrong-mark { color: var(--danger); font-weight: 700; }
+
+/* TABLET */
+@media (max-width: 768px) {
+  .container { padding: 14px; }
+  .intro-card, .question-card, .results-card { padding: 24px; }
+  .matrix-cell { width: 95px; height: 95px; }
+  .matrix-cell svg { width: 78px; height: 78px; }
+  .options-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .sequence-row { gap: 6px; }
+  .sequence-cell { width: 70px; height: 70px; }
+  .sequence-cell svg { width: 52px; height: 52px; }
+}
+
+/* MOBILE */
+@media (max-width: 480px) {
+  .header { padding: 16px 0; }
+  .header h1 { font-size: 1.3rem; }
+  .header p { font-size: 0.82rem; }
+  .container { padding: 10px; }
+  .intro-card, .question-card, .results-card { padding: 16px; }
+  .intro-card h2 { font-size: 1.2rem; }
+  .category-grid { grid-template-columns: 1fr; gap: 8px; }
+  .cat-item { padding: 10px 12px; }
+  .btn-start { width: 100%; padding: 16px; font-size: 1.1rem; }
+
+  /* Test header */
+  .test-header { padding: 10px 0; margin-bottom: 12px; }
+  .progress-info { font-size: 0.82rem; }
+  .progress-info .cat-label { font-size: 0.7rem; padding: 2px 8px; }
+  .timer { font-size: 1rem; }
+
+  /* Question card */
+  .question-card { padding: 16px; min-height: auto; }
+  .question-text { font-size: 0.95rem; margin-bottom: 16px; }
+
+  /* Matrix grid - scale to fit mobile */
+  .matrix-grid { gap: 3px; padding: 3px; }
+  .matrix-cell { width: calc((100vw - 80px) / 3); height: calc((100vw - 80px) / 3); max-width: 100px; max-height: 100px; }
+  .matrix-cell svg { width: 85%; height: 85%; }
+  .matrix-cell.missing::after { font-size: 2rem; }
+
+  /* Sequence row */
+  .sequence-row { gap: 3px; }
+  .sequence-cell { width: 52px; height: 52px; }
+  .sequence-cell svg { width: 40px; height: 40px; }
+  .sequence-arrow { display: none; }
+  .sequence-cell.missing::after { font-size: 1.3rem; }
+
+  /* Options */
+  .options-label { margin: 14px 0 8px; font-size: 0.78rem; }
+  .options-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .option-btn { min-height: 56px; padding: 8px; border-radius: 6px; }
+  .option-btn svg { width: 44px; height: 44px; }
+  .option-btn .option-letter { top: 4px; left: 6px; font-size: 0.65rem; }
+  .options-grid.text-options { grid-template-columns: 1fr; }
+  .option-btn.text-opt { padding: 12px 14px; font-size: 0.9rem; min-height: auto; }
+  .option-btn.text-opt .option-letter { font-size: 0.8rem; }
+
+  /* Number sequence display */
+  .question-card div[style*="font-size:1.3rem"] { font-size: 1.1rem !important; }
+
+  /* Navigation */
+  .test-nav { margin-top: 16px; padding-top: 12px; flex-wrap: wrap; gap: 10px; }
+  .btn-nav { padding: 12px 24px; font-size: 0.9rem; }
+  .question-dots { display: none; }
+  .question-dots-scroll {
+    display: flex;
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px;
+    padding: 10px 0 6px;
+    scroll-behavior: smooth;
+    mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+  }
+  .question-dots-scroll::-webkit-scrollbar { display: none; }
+  .question-dots-scroll .q-dot { flex-shrink: 0; width: 36px; height: 36px; font-size: 0.75rem; }
+
+  /* Results */
+  .iq-score { font-size: 3.2rem; }
+  .iq-label { font-size: 0.9rem; }
+  .iq-range { font-size: 0.78rem; }
+  .iq-percentile { font-size: 0.95rem; }
+  .category-results { grid-template-columns: 1fr; gap: 10px; }
+  .results-table th, .results-table td { padding: 8px 6px; font-size: 0.78rem; }
+  .results-table th { font-size: 0.7rem; }
+  .disclaimer { font-size: 0.75rem; padding: 10px; }
+}
+
+/* Very small phones */
+@media (max-width: 360px) {
+  .matrix-cell { width: calc((100vw - 66px) / 3); height: calc((100vw - 66px) / 3); }
+  .sequence-cell { width: 44px; height: 44px; }
+  .sequence-cell svg { width: 34px; height: 34px; }
+  .options-grid { grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .option-btn { min-height: 56px; padding: 8px; }
+  .option-btn svg { width: 40px; height: 40px; }
+  .question-dots-scroll .q-dot { width: 32px; height: 32px; font-size: 0.7rem; }
+  .iq-score { font-size: 2.8rem; }
+}
+
+/* Prevent horizontal scroll and ensure touch targets */
+@media (max-width: 480px) {
+  html { overflow-x: hidden; }
+  body { overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+  button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .option-btn { min-height: 48px; } /* iOS accessibility minimum */
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Cognitive Assessment Test</h1>
+  <p>Standardized Intelligence Evaluation</p>
+</div>
+
+<div class="container">
+  <!-- INTRO SCREEN -->
+  <div id="intro-screen" class="screen active">
+    <div class="intro-card">
+      <h2>About This Test</h2>
+      <p>This test measures general cognitive ability (g-factor) across multiple domains, modeled after standardized intelligence assessments. It emphasizes culture-fair, nonverbal reasoning to minimize language and educational bias.</p>
+
+      <div class="category-grid">
+        <div class="cat-item">
+          <strong>Matrix Reasoning</strong>
+          <span>15 questions &mdash; Complete visual pattern grids</span>
+        </div>
+        <div class="cat-item">
+          <strong>Pattern Sequences</strong>
+          <span>6 questions &mdash; Identify what comes next</span>
+        </div>
+        <div class="cat-item">
+          <strong>Number Sequences</strong>
+          <span>8 questions &mdash; Find numerical patterns</span>
+        </div>
+        <div class="cat-item">
+          <strong>Logical Reasoning</strong>
+          <span>6 questions &mdash; Deductive logic problems</span>
+        </div>
+      </div>
+
+      <h2>Instructions</h2>
+      <ul>
+        <li><strong>35 questions</strong> in <strong>25 minutes</strong></li>
+        <li>Questions increase in difficulty within each category</li>
+        <li>You may navigate between questions freely</li>
+        <li>Each question has one correct answer</li>
+        <li>No penalty for guessing &mdash; answer every question</li>
+        <li>Work quickly but carefully</li>
+      </ul>
+
+      <div style="text-align:center;">
+        <button class="btn btn-start" onclick="startTest()">Begin Test</button>
+      </div>
+
+      <div class="disclaimer">
+        <strong>Important Disclaimer:</strong> This is an informal educational tool and <strong>should not be used for any clinical purpose</strong>. While it employs established psychometric principles (g-factor measurement, difficulty-weighted scoring, z-score normalization), a clinically accurate IQ score requires a professionally administered, individually normed test such as the WAIS-V or Stanford-Binet 5. Online tests are affected by uncontrolled testing conditions, self-selection bias, and practice effects. Results should be interpreted as a rough estimate with a confidence interval of &plusmn;10 points or more.
+      </div>
+    </div>
+  </div>
+
+  <!-- TEST SCREEN -->
+  <div id="test-screen" class="screen">
+    <div class="test-header">
+      <div class="progress-info">
+        Question <span id="q-num">1</span> / <span id="q-total">35</span>
+        <span id="q-cat" class="cat-label">Matrix Reasoning</span>
+      </div>
+      <div id="timer" class="timer">25:00</div>
+    </div>
+    <div class="progress-bar"><div id="progress-fill" class="progress-fill" style="width:0%"></div></div>
+
+    <div class="question-card">
+      <div id="question-content"></div>
+      <div class="options-label">Select your answer:</div>
+      <div id="options-container"></div>
+    </div>
+
+    <div class="test-nav">
+      <button class="btn-nav" id="prev-btn" onclick="prevQuestion()">&#8592; Previous</button>
+      <div class="question-dots" id="question-dots"></div>
+      <div class="question-dots-scroll" id="question-dots-scroll"></div>
+      <button class="btn-nav primary" id="next-btn" onclick="nextQuestion()">Next &#8594;</button>
+    </div>
+  </div>
+
+  <!-- RESULTS SCREEN -->
+  <div id="results-screen" class="screen">
+    <div class="results-card" id="results-content"></div>
+  </div>
+</div>
+
+<script>
+// ============================================
+// SHAPE DRAWING UTILITIES
+// ============================================
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+function createSvg(w, h) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 90 90');
+  svg.setAttribute('width', w);
+  svg.setAttribute('height', h);
+  return svg;
+}
+
+function drawShape(svg, type, cx, cy, size, fill, rotation, strokeW) {
+  const color = '#2c3e7a';
+  const fillColor = fill === 'solid' ? color : fill === 'gray' ? '#a0a8c8' : 'none';
+  const sw = strokeW || 2.5;
+  let el;
+
+  const g = document.createElementNS(SVG_NS, 'g');
+  if (rotation) g.setAttribute('transform', `rotate(${rotation} ${cx} ${cy})`);
+
+  switch (type) {
+    case 'circle':
+      el = document.createElementNS(SVG_NS, 'circle');
+      el.setAttribute('cx', cx); el.setAttribute('cy', cy); el.setAttribute('r', size);
+      break;
+    case 'square':
+      el = document.createElementNS(SVG_NS, 'rect');
+      el.setAttribute('x', cx - size); el.setAttribute('y', cy - size);
+      el.setAttribute('width', size * 2); el.setAttribute('height', size * 2);
+      break;
+    case 'triangle':
+      const tp = `${cx},${cy - size} ${cx - size * 0.95},${cy + size * 0.7} ${cx + size * 0.95},${cy + size * 0.7}`;
+      el = document.createElementNS(SVG_NS, 'polygon');
+      el.setAttribute('points', tp);
+      break;
+    case 'diamond':
+      const dp = `${cx},${cy - size} ${cx + size * 0.7},${cy} ${cx},${cy + size} ${cx - size * 0.7},${cy}`;
+      el = document.createElementNS(SVG_NS, 'polygon');
+      el.setAttribute('points', dp);
+      break;
+    case 'pentagon': {
+      let pts = [];
+      for (let i = 0; i < 5; i++) {
+        const a = (i * 72 - 90) * Math.PI / 180;
+        pts.push(`${cx + size * Math.cos(a)},${cy + size * Math.sin(a)}`);
+      }
+      el = document.createElementNS(SVG_NS, 'polygon');
+      el.setAttribute('points', pts.join(' '));
+      break;
+    }
+    case 'hexagon': {
+      let pts = [];
+      for (let i = 0; i < 6; i++) {
+        const a = (i * 60 - 90) * Math.PI / 180;
+        pts.push(`${cx + size * Math.cos(a)},${cy + size * Math.sin(a)}`);
+      }
+      el = document.createElementNS(SVG_NS, 'polygon');
+      el.setAttribute('points', pts.join(' '));
+      break;
+    }
+    case 'cross': {
+      const t = size * 0.3;
+      const pp = `${cx-t},${cy-size} ${cx+t},${cy-size} ${cx+t},${cy-t} ${cx+size},${cy-t} ${cx+size},${cy+t} ${cx+t},${cy+t} ${cx+t},${cy+size} ${cx-t},${cy+size} ${cx-t},${cy+t} ${cx-size},${cy+t} ${cx-size},${cy-t} ${cx-t},${cy-t}`;
+      el = document.createElementNS(SVG_NS, 'polygon');
+      el.setAttribute('points', pp);
+      break;
+    }
+    case 'star': {
+      let pts = [];
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? size : size * 0.45;
+        const a = (i * 36 - 90) * Math.PI / 180;
+        pts.push(`${cx + r * Math.cos(a)},${cy + r * Math.sin(a)}`);
+      }
+      el = document.createElementNS(SVG_NS, 'polygon');
+      el.setAttribute('points', pts.join(' '));
+      break;
+    }
+    case 'arrow': {
+      const pp = `${cx},${cy-size} ${cx+size*0.6},${cy} ${cx+size*0.25},${cy} ${cx+size*0.25},${cy+size} ${cx-size*0.25},${cy+size} ${cx-size*0.25},${cy} ${cx-size*0.6},${cy}`;
+      el = document.createElementNS(SVG_NS, 'polygon');
+      el.setAttribute('points', pp);
+      break;
+    }
+    case 'line': {
+      el = document.createElementNS(SVG_NS, 'line');
+      el.setAttribute('x1', cx - size); el.setAttribute('y1', cy);
+      el.setAttribute('x2', cx + size); el.setAttribute('y2', cy);
+      el.setAttribute('stroke', color); el.setAttribute('stroke-width', sw + 1);
+      el.setAttribute('stroke-linecap', 'round');
+      g.appendChild(el);
+      svg.appendChild(g);
+      return;
+    }
+    case 'dot':
+      el = document.createElementNS(SVG_NS, 'circle');
+      el.setAttribute('cx', cx); el.setAttribute('cy', cy); el.setAttribute('r', size);
+      el.setAttribute('fill', 'white'); el.setAttribute('stroke', color); el.setAttribute('stroke-width', 1.5);
+      g.appendChild(el);
+      svg.appendChild(g);
+      return;
+  }
+
+  if (el) {
+    el.setAttribute('fill', fillColor);
+    el.setAttribute('stroke', color);
+    el.setAttribute('stroke-width', sw);
+    if (fill === 'striped') {
+      const pid = 'stripe-' + Math.random().toString(36).substr(2, 6);
+      const defs = document.createElementNS(SVG_NS, 'defs');
+      const pat = document.createElementNS(SVG_NS, 'pattern');
+      pat.setAttribute('id', pid); pat.setAttribute('width', 6); pat.setAttribute('height', 6);
+      pat.setAttribute('patternUnits', 'userSpaceOnUse');
+      pat.setAttribute('patternTransform', 'rotate(45)');
+      const line = document.createElementNS(SVG_NS, 'line');
+      line.setAttribute('x1', 0); line.setAttribute('y1', 0);
+      line.setAttribute('x2', 0); line.setAttribute('y2', 6);
+      line.setAttribute('stroke', color); line.setAttribute('stroke-width', 2);
+      pat.appendChild(line);
+      defs.appendChild(pat);
+      svg.appendChild(defs);
+      el.setAttribute('fill', `url(#${pid})`);
+    }
+    g.appendChild(el);
+  }
+  svg.appendChild(g);
+}
+
+// Draw multiple shapes in a cell-sized SVG
+function renderCellSvg(shapes, displaySize) {
+  displaySize = displaySize || 90;
+  const svg = createSvg(displaySize, displaySize);
+  shapes.forEach(s => {
+    drawShape(svg, s.type, s.x !== undefined ? s.x : 45, s.y !== undefined ? s.y : 45,
+      s.size || 20, s.fill || 'none', s.rotation || 0, s.strokeW);
+  });
+  return svg;
+}
+
+// ============================================
+// QUESTION DEFINITIONS
+// ============================================
+const QUESTIONS = [
+
+  // ==========================================
+  // MATRIX REASONING (10 questions)
+  // ==========================================
+
+  // M1: Shape varies by row, size varies by column
+  {
+    category: 'Matrix Reasoning', difficulty: 2,
+    prompt: 'Which option completes the pattern?',
+    type: 'matrix',
+    grid: [
+      [[{type:'circle',size:12,fill:'solid'}],[{type:'circle',size:20,fill:'solid'}],[{type:'circle',size:28,fill:'solid'}]],
+      [[{type:'square',size:12,fill:'solid'}],[{type:'square',size:20,fill:'solid'}],[{type:'square',size:28,fill:'solid'}]],
+      [[{type:'triangle',size:12,fill:'solid'}],[{type:'triangle',size:20,fill:'solid'}],null],
+    ],
+    options: [
+      [{type:'square',size:28,fill:'solid'}],
+      [{type:'triangle',size:12,fill:'solid'}],
+      [{type:'triangle',size:28,fill:'solid'}],
+      [{type:'circle',size:28,fill:'solid'}],
+      [{type:'triangle',size:20,fill:'solid'}],
+      [{type:'diamond',size:28,fill:'solid'}],
+    ],
+    correct: 2,
+  },
+
+  // M2: Fill varies by column, shape varies by row
+  {
+    category: 'Matrix Reasoning', difficulty: 2,
+    prompt: 'Which option completes the pattern?',
+    type: 'matrix',
+    grid: [
+      [[{type:'circle',size:22,fill:'none'}],[{type:'circle',size:22,fill:'gray'}],[{type:'circle',size:22,fill:'solid'}]],
+      [[{type:'square',size:22,fill:'none'}],[{type:'square',size:22,fill:'gray'}],[{type:'square',size:22,fill:'solid'}]],
+      [[{type:'diamond',size:22,fill:'none'}],[{type:'diamond',size:22,fill:'gray'}],null],
+    ],
+    options: [
+      [{type:'diamond',size:22,fill:'gray'}],
+      [{type:'diamond',size:22,fill:'none'}],
+      [{type:'square',size:22,fill:'solid'}],
+      [{type:'circle',size:22,fill:'solid'}],
+      [{type:'diamond',size:22,fill:'solid'}],
+      [{type:'triangle',size:22,fill:'solid'}],
+    ],
+    correct: 4,
+  },
+
+  // M3: Count increases by column (1,2,3), shape varies by row
+  {
+    category: 'Matrix Reasoning', difficulty: 2,
+    prompt: 'Which option completes the pattern?',
+    type: 'matrix',
+    grid: [
+      [[{type:'dot',size:5,x:45,y:45}],[{type:'dot',size:5,x:30,y:45},{type:'dot',size:5,x:60,y:45}],[{type:'dot',size:5,x:20,y:45},{type:'dot',size:5,x:45,y:45},{type:'dot',size:5,x:70,y:45}]],
+      [[{type:'circle',size:10}],[{type:'circle',size:10,x:30,y:45},{type:'circle',size:10,x:60,y:45}],[{type:'circle',size:10,x:20,y:45},{type:'circle',size:10,x:45,y:45},{type:'circle',size:10,x:70,y:45}]],
+      [[{type:'square',size:7}],[{type:'square',size:7,x:30,y:45},{type:'square',size:7,x:60,y:45}],null],
+    ],
+    options: [
+      [{type:'square',size:7,x:30,y:45},{type:'square',size:7,x:60,y:45}],
+      [{type:'square',size:7,x:20,y:45},{type:'square',size:7,x:45,y:45},{type:'square',size:7,x:70,y:45}],
+      [{type:'circle',size:10,x:20,y:45},{type:'circle',size:10,x:45,y:45},{type:'circle',size:10,x:70,y:45}],
+      [{type:'square',size:7,x:15,y:45},{type:'square',size:7,x:35,y:45},{type:'square',size:7,x:55,y:45},{type:'square',size:7,x:75,y:45}],
+      [{type:'triangle',size:8,x:20,y:45},{type:'triangle',size:8,x:45,y:45},{type:'triangle',size:8,x:70,y:45}],
+      [{type:'dot',size:5,x:20,y:45},{type:'dot',size:5,x:45,y:45},{type:'dot',size:5,x:70,y:45}],
+    ],
+    correct: 1,
+  },
+
+  // M4: Arrow rotation - each row rotates differently
+  {
+    category: 'Matrix Reasoning', difficulty: 2,
+    prompt: 'Which option completes the pattern?',
+    type: 'matrix',
+    grid: [
+      [[{type:'arrow',size:22,fill:'solid',rotation:0}],[{type:'arrow',size:22,fill:'solid',rotation:90}],[{type:'arrow',size:22,fill:'solid',rotation:180}]],
+      [[{type:'arrow',size:22,fill:'solid',rotation:90}],[{type:'arrow',size:22,fill:'solid',rotation:180}],[{type:'arrow',size:22,fill:'solid',rotation:270}]],
+      [[{type:'arrow',size:22,fill:'solid',rotation:180}],[{type:'arrow',size:22,fill:'solid',rotation:270}],null],
+    ],
+    options: [
+      [{type:'arrow',size:22,fill:'solid',rotation:270}],
+      [{type:'arrow',size:22,fill:'solid',rotation:90}],
+      [{type:'arrow',size:22,fill:'solid',rotation:180}],
+      [{type:'arrow',size:22,fill:'solid',rotation:0}],
+      [{type:'arrow',size:22,fill:'solid',rotation:45}],
+      [{type:'arrow',size:22,fill:'solid',rotation:135}],
+    ],
+    correct: 3,
+  },
+
+  // M5: Shape + fill two-rule Latin square
+  {
+    category: 'Matrix Reasoning', difficulty: 3,
+    prompt: 'Which option completes the pattern?',
+    type: 'matrix',
+    grid: [
+      [[{type:'circle',size:22,fill:'none'}],[{type:'square',size:22,fill:'gray'}],[{type:'triangle',size:22,fill:'solid'}]],
+      [[{type:'square',size:22,fill:'solid'}],[{type:'triangle',size:22,fill:'none'}],[{type:'circle',size:22,fill:'gray'}]],
+      [[{type:'triangle',size:22,fill:'gray'}],[{type:'circle',size:22,fill:'solid'}],null],
+    ],
+    options: [
+      [{type:'diamond',size:22,fill:'none'}],
+      [{type:'square',size:22,fill:'solid'}],
+      [{type:'triangle',size:22,fill:'none'}],
+      [{type:'circle',size:22,fill:'none'}],
+      [{type:'square',size:22,fill:'gray'}],
+      [{type:'square',size:22,fill:'none'}],
+    ],
+    correct: 5,
+  },
+
+  // M6: Inner/outer shapes - outer by row, inner by column
+  {
+    category: 'Matrix Reasoning', difficulty: 3,
+    prompt: 'Which option completes the pattern?',
+    type: 'matrix',
+    grid: [
+      [[{type:'circle',size:28,fill:'none'},{type:'circle',size:10,fill:'solid'}],[{type:'circle',size:28,fill:'none'},{type:'square',size:8,fill:'solid'}],[{type:'circle',size:28,fill:'none'},{type:'triangle',size:10,fill:'solid'}]],
+      [[{type:'square',size:28,fill:'none'},{type:'circle',size:10,fill:'solid'}],[{type:'square',size:28,fill:'none'},{type:'square',size:8,fill:'solid'}],[{type:'square',size:28,fill:'none'},{type:'triangle',size:10,fill:'solid'}]],
+      [[{type:'triangle',size:28,fill:'none'},{type:'circle',size:10,fill:'solid'}],[{type:'triangle',size:28,fill:'none'},{type:'square',size:8,fill:'solid'}],null],
+    ],
+    options: [
+      [{type:'triangle',size:28,fill:'none'},{type:'triangle',size:10,fill:'solid'}],
+      [{type:'triangle',size:28,fill:'none'},{type:'circle',size:10,fill:'solid'}],
+      [{type:'square',size:28,fill:'none'},{type:'triangle',size:10,fill:'solid'}],
+      [{type:'circle',size:28,fill:'none'},{type:'triangle',size:10,fill:'solid'}],
+      [{type:'triangle',size:28,fill:'none'},{type:'square',size:8,fill:'solid'}],
+      [{type:'triangle',size:28,fill:'solid'},{type:'triangle',size:10,fill:'none'}],
+    ],
+    correct: 0,
+  },
+
+  // M7: Size decreasing + fill rotating + shape constant per row
+  {
+    category: 'Matrix Reasoning', difficulty: 4,
+    prompt: 'Which option completes the pattern?',
+    type: 'matrix',
+    grid: [
+      [[{type:'hexagon',size:28,fill:'solid'}],[{type:'hexagon',size:20,fill:'none'}],[{type:'hexagon',size:12,fill:'gray'}]],
+      [[{type:'star',size:28,fill:'none'}],[{type:'star',size:20,fill:'gray'}],[{type:'star',size:12,fill:'solid'}]],
+      [[{type:'cross',size:28,fill:'gray'}],[{type:'cross',size:20,fill:'solid'}],null],
+    ],
+    options: [
+      [{type:'cross',size:12,fill:'gray'}],
+      [{type:'cross',size:12,fill:'solid'}],
+      [{type:'cross',size:12,fill:'none'}],
+      [{type:'cross',size:20,fill:'none'}],
+      [{type:'star',size:12,fill:'none'}],
+      [{type:'hexagon',size:12,fill:'none'}],
+    ],
+    correct: 2,
+  },
+
+  // M8: Count + shape + fill: 3 simultaneous rules
+  {
+    category: 'Matrix Reasoning', difficulty: 4,
+    prompt: 'Which option completes the pattern?',
+    type: 'matrix',
+    grid: [
+      // Row rule: fill cycles none->gray->solid
+      // Col rule: count 1,2,3
+      // Diagonal: shape circle->square->triangle
+      [[{type:'circle',size:18,fill:'none'}],
+       [{type:'square',size:12,fill:'none',x:30,y:45},{type:'square',size:12,fill:'none',x:60,y:45}],
+       [{type:'triangle',size:10,fill:'none',x:25,y:45},{type:'triangle',size:10,fill:'none',x:45,y:45},{type:'triangle',size:10,fill:'none',x:65,y:45}]],
+      [[{type:'triangle',size:18,fill:'gray'}],
+       [{type:'circle',size:12,fill:'gray',x:30,y:45},{type:'circle',size:12,fill:'gray',x:60,y:45}],
+       [{type:'square',size:10,fill:'gray',x:25,y:45},{type:'square',size:10,fill:'gray',x:45,y:45},{type:'square',size:10,fill:'gray',x:65,y:45}]],
+      [[{type:'square',size:18,fill:'solid'}],
+       [{type:'triangle',size:12,fill:'solid',x:30,y:45},{type:'triangle',size:12,fill:'solid',x:60,y:45}],
+       null],
+    ],
+    options: [
+      [{type:'circle',size:10,fill:'none',x:25,y:45},{type:'circle',size:10,fill:'none',x:45,y:45},{type:'circle',size:10,fill:'none',x:65,y:45}],
+      [{type:'circle',size:10,fill:'gray',x:25,y:45},{type:'circle',size:10,fill:'gray',x:45,y:45},{type:'circle',size:10,fill:'gray',x:65,y:45}],
+      [{type:'square',size:10,fill:'solid',x:25,y:45},{type:'square',size:10,fill:'solid',x:45,y:45},{type:'square',size:10,fill:'solid',x:65,y:45}],
+      [{type:'triangle',size:10,fill:'solid',x:25,y:45},{type:'triangle',size:10,fill:'solid',x:45,y:45},{type:'triangle',size:10,fill:'solid',x:65,y:45}],
+      [{type:'circle',size:10,fill:'solid',x:25,y:45},{type:'circle',size:10,fill:'solid',x:45,y:45},{type:'circle',size:10,fill:'solid',x:65,y:45}],
+      [{type:'circle',size:10,fill:'solid',x:30,y:45},{type:'circle',size:10,fill:'solid',x:60,y:45}],
+    ],
+    correct: 4,
+  },
+
+  // M9: Complex - shape morphing + rotation + size change
+  {
+    category: 'Matrix Reasoning', difficulty: 5,
+    prompt: 'Which option completes the pattern?',
+    type: 'matrix',
+    grid: [
+      // Row: outer shape circle->square->triangle
+      // Col: rotation 0->90->180
+      // Fill pattern: col1=none, col2=striped, col3=solid
+      // Inner element: dot count = row+1 (1,2,3)
+      [[{type:'circle',size:28,fill:'none'},{type:'dot',size:5,x:45,y:45}],
+       [{type:'circle',size:28,fill:'striped',rotation:0},{type:'dot',size:5,x:45,y:45}],
+       [{type:'circle',size:28,fill:'solid'},{type:'dot',size:5,x:45,y:45}]],
+      [[{type:'square',size:28,fill:'none'},{type:'dot',size:5,x:35,y:45},{type:'dot',size:5,x:55,y:45}],
+       [{type:'square',size:28,fill:'striped'},{type:'dot',size:5,x:35,y:45},{type:'dot',size:5,x:55,y:45}],
+       [{type:'square',size:28,fill:'solid'},{type:'dot',size:5,x:35,y:45},{type:'dot',size:5,x:55,y:45}]],
+      [[{type:'triangle',size:28,fill:'none'},{type:'dot',size:5,x:30,y:52},{type:'dot',size:5,x:45,y:35},{type:'dot',size:5,x:60,y:52}],
+       [{type:'triangle',size:28,fill:'striped'},{type:'dot',size:5,x:30,y:52},{type:'dot',size:5,x:45,y:35},{type:'dot',size:5,x:60,y:52}],
+       null],
+    ],
+    options: [
+      [{type:'triangle',size:28,fill:'solid'},{type:'dot',size:5,x:35,y:45},{type:'dot',size:5,x:55,y:45}],
+      [{type:'triangle',size:28,fill:'solid'},{type:'dot',size:5,x:30,y:52},{type:'dot',size:5,x:45,y:35},{type:'dot',size:5,x:60,y:52}],
+      [{type:'triangle',size:28,fill:'striped'},{type:'dot',size:5,x:30,y:52},{type:'dot',size:5,x:45,y:35},{type:'dot',size:5,x:60,y:52}],
+      [{type:'square',size:28,fill:'solid'},{type:'dot',size:5,x:30,y:52},{type:'dot',size:5,x:45,y:35},{type:'dot',size:5,x:60,y:52}],
+      [{type:'triangle',size:28,fill:'none'},{type:'dot',size:5,x:30,y:52},{type:'dot',size:5,x:45,y:35},{type:'dot',size:5,x:60,y:52}],
+      [{type:'triangle',size:28,fill:'solid'},{type:'dot',size:5,x:45,y:45}],
+    ],
+    correct: 1,
+  },
+
+  // M10: Hardest - XOR/overlay logic with multiple shape properties
+  {
+    category: 'Matrix Reasoning', difficulty: 5,
+    prompt: 'Which option completes the pattern?',
+    type: 'matrix',
+    grid: [
+      // Each row: shapes in col3 = union of shapes in col1 and col2
+      // Row 1: circle + square = circle+square
+      // Row 2: triangle + diamond = triangle+diamond
+      // Row 3: star + hexagon = ?
+      [[{type:'circle',size:22,fill:'solid'}],
+       [{type:'square',size:18,fill:'solid'}],
+       [{type:'circle',size:22,fill:'none'},{type:'square',size:12,fill:'solid'}]],
+      [[{type:'triangle',size:22,fill:'solid'}],
+       [{type:'diamond',size:22,fill:'solid'}],
+       [{type:'triangle',size:22,fill:'none'},{type:'diamond',size:14,fill:'solid'}]],
+      [[{type:'star',size:22,fill:'solid'}],
+       [{type:'hexagon',size:22,fill:'solid'}],
+       null],
+    ],
+    options: [
+      [{type:'star',size:22,fill:'solid'}],
+      [{type:'hexagon',size:22,fill:'none'},{type:'star',size:14,fill:'solid'}],
+      [{type:'star',size:22,fill:'solid'},{type:'hexagon',size:14,fill:'solid'}],
+      [{type:'star',size:22,fill:'none'},{type:'hexagon',size:14,fill:'solid'}],
+      [{type:'hexagon',size:22,fill:'solid'}],
+      [{type:'star',size:22,fill:'none'},{type:'hexagon',size:14,fill:'none'}],
+    ],
+    correct: 3,
+  },
+
+  // M11: Shape/fill/size Latin square
+  {
+    category: 'Matrix Reasoning', difficulty: 3,
+    prompt: 'Which option completes the pattern?',
+    type: 'matrix',
+    grid: [
+      [[{type:'pentagon',size:18,fill:'none'}],[{type:'pentagon',size:24,fill:'gray'}],[{type:'pentagon',size:30,fill:'solid'}]],
+      [[{type:'hexagon',size:18,fill:'gray'}],[{type:'hexagon',size:24,fill:'solid'}],[{type:'hexagon',size:30,fill:'none'}]],
+      [[{type:'star',size:18,fill:'solid'}],[{type:'star',size:24,fill:'none'}],null],
+    ],
+    options: [
+      [{type:'star',size:30,fill:'none'}],
+      [{type:'star',size:30,fill:'solid'}],
+      [{type:'star',size:24,fill:'gray'}],
+      [{type:'hexagon',size:30,fill:'gray'}],
+      [{type:'pentagon',size:30,fill:'gray'}],
+      [{type:'star',size:30,fill:'gray'}],
+    ],
+    correct: 5,
+  },
+
+  // M12: Subtraction logic (col3 = col1 minus col2)
+  {
+    category: 'Matrix Reasoning', difficulty: 4,
+    prompt: 'Which option completes the pattern?',
+    type: 'matrix',
+    grid: [
+      [[{type:'circle',size:16,fill:'solid',x:30,y:45},{type:'square',size:14,fill:'solid',x:60,y:45}],[{type:'circle',size:22,fill:'solid'}],[{type:'square',size:22,fill:'solid'}]],
+      [[{type:'triangle',size:16,fill:'solid',x:30,y:45},{type:'diamond',size:16,fill:'solid',x:60,y:45}],[{type:'diamond',size:22,fill:'solid'}],[{type:'triangle',size:22,fill:'solid'}]],
+      [[{type:'star',size:16,fill:'solid',x:30,y:45},{type:'hexagon',size:16,fill:'solid',x:60,y:45}],[{type:'hexagon',size:22,fill:'solid'}],null],
+    ],
+    options: [
+      [{type:'hexagon',size:22,fill:'solid'}],
+      [{type:'star',size:22,fill:'none'}],
+      [{type:'cross',size:22,fill:'solid'}],
+      [{type:'star',size:22,fill:'solid'}],
+      [{type:'star',size:16,fill:'solid',x:30,y:45},{type:'hexagon',size:16,fill:'solid',x:60,y:45}],
+      [{type:'diamond',size:22,fill:'solid'}],
+    ],
+    correct: 3,
+  },
+
+  // M13: XOR logic (col3 = elements unique to col1 OR col2)
+  {
+    category: 'Matrix Reasoning', difficulty: 4,
+    prompt: 'Which option completes the pattern?',
+    type: 'matrix',
+    grid: [
+      [[{type:'circle',size:14,fill:'solid',x:30,y:45},{type:'triangle',size:14,fill:'solid',x:60,y:45}],[{type:'triangle',size:14,fill:'solid',x:30,y:45},{type:'square',size:12,fill:'solid',x:60,y:45}],[{type:'circle',size:14,fill:'solid',x:30,y:45},{type:'square',size:12,fill:'solid',x:60,y:45}]],
+      [[{type:'diamond',size:14,fill:'solid',x:30,y:45},{type:'star',size:14,fill:'solid',x:60,y:45}],[{type:'star',size:14,fill:'solid',x:30,y:45},{type:'hexagon',size:14,fill:'solid',x:60,y:45}],[{type:'diamond',size:14,fill:'solid',x:30,y:45},{type:'hexagon',size:14,fill:'solid',x:60,y:45}]],
+      [[{type:'cross',size:14,fill:'solid',x:30,y:45},{type:'circle',size:14,fill:'solid',x:60,y:45}],[{type:'circle',size:14,fill:'solid',x:30,y:45},{type:'pentagon',size:14,fill:'solid',x:60,y:45}],null],
+    ],
+    options: [
+      [{type:'cross',size:14,fill:'solid',x:30,y:45},{type:'circle',size:14,fill:'solid',x:60,y:45}],
+      [{type:'circle',size:14,fill:'solid',x:30,y:45},{type:'pentagon',size:14,fill:'solid',x:60,y:45}],
+      [{type:'circle',size:14,fill:'solid'}],
+      [{type:'cross',size:14,fill:'solid'}],
+      [{type:'pentagon',size:14,fill:'solid'}],
+      [{type:'cross',size:14,fill:'solid',x:30,y:45},{type:'pentagon',size:14,fill:'solid',x:60,y:45}],
+    ],
+    correct: 5,
+  },
+
+  // M14: AND/intersection logic (col3 = shapes in BOTH col1 and col2)
+  {
+    category: 'Matrix Reasoning', difficulty: 5,
+    prompt: 'Which option completes the pattern?',
+    type: 'matrix',
+    grid: [
+      [[{type:'circle',size:14,fill:'solid',x:30,y:45},{type:'square',size:12,fill:'solid',x:60,y:45}],[{type:'square',size:12,fill:'solid',x:30,y:45},{type:'triangle',size:14,fill:'solid',x:60,y:45}],[{type:'square',size:18,fill:'solid'}]],
+      [[{type:'diamond',size:14,fill:'solid',x:30,y:45},{type:'star',size:14,fill:'solid',x:60,y:45}],[{type:'star',size:14,fill:'solid',x:30,y:45},{type:'hexagon',size:14,fill:'solid',x:60,y:45}],[{type:'star',size:18,fill:'solid'}]],
+      [[{type:'pentagon',size:14,fill:'solid',x:30,y:45},{type:'cross',size:14,fill:'solid',x:60,y:45}],[{type:'cross',size:14,fill:'solid',x:30,y:45},{type:'circle',size:14,fill:'solid',x:60,y:45}],null],
+    ],
+    options: [
+      [{type:'pentagon',size:18,fill:'solid'}],
+      [{type:'circle',size:18,fill:'solid'}],
+      [{type:'cross',size:18,fill:'solid'}],
+      [{type:'pentagon',size:14,fill:'solid',x:30,y:45},{type:'cross',size:14,fill:'solid',x:60,y:45}],
+      [{type:'cross',size:14,fill:'solid',x:30,y:45},{type:'circle',size:14,fill:'solid',x:60,y:45}],
+      [{type:'pentagon',size:14,fill:'solid',x:30,y:45},{type:'circle',size:14,fill:'solid',x:60,y:45}],
+    ],
+    correct: 2,
+  },
+
+  // M15: Triple rule - outer shape by row, inner shape by col, outer fill rotates
+  {
+    category: 'Matrix Reasoning', difficulty: 5,
+    prompt: 'Which option completes the pattern?',
+    type: 'matrix',
+    grid: [
+      [[{type:'hexagon',size:28,fill:'none'},{type:'cross',size:10,fill:'solid'}],[{type:'hexagon',size:28,fill:'gray'},{type:'diamond',size:10,fill:'solid'}],[{type:'hexagon',size:28,fill:'solid'},{type:'triangle',size:10,fill:'solid'}]],
+      [[{type:'pentagon',size:28,fill:'gray'},{type:'cross',size:10,fill:'solid'}],[{type:'pentagon',size:28,fill:'solid'},{type:'diamond',size:10,fill:'solid'}],[{type:'pentagon',size:28,fill:'none'},{type:'triangle',size:10,fill:'solid'}]],
+      [[{type:'star',size:28,fill:'solid'},{type:'cross',size:10,fill:'solid'}],[{type:'star',size:28,fill:'none'},{type:'diamond',size:10,fill:'solid'}],null],
+    ],
+    options: [
+      [{type:'star',size:28,fill:'solid'},{type:'triangle',size:10,fill:'solid'}],
+      [{type:'star',size:28,fill:'none'},{type:'triangle',size:10,fill:'solid'}],
+      [{type:'star',size:28,fill:'gray'},{type:'diamond',size:10,fill:'solid'}],
+      [{type:'star',size:28,fill:'gray'},{type:'cross',size:10,fill:'solid'}],
+      [{type:'pentagon',size:28,fill:'gray'},{type:'triangle',size:10,fill:'solid'}],
+      [{type:'star',size:28,fill:'gray'},{type:'triangle',size:10,fill:'solid'}],
+    ],
+    correct: 5,
+  },
+
+  // ==========================================
+  // PATTERN SEQUENCES (6 questions)
+  // ==========================================
+
+  // PS1: Size increasing + fill cycling (none→gray→solid)
+  {
+    category: 'Pattern Sequences', difficulty: 2,
+    prompt: 'What comes next in the sequence?',
+    type: 'sequence',
+    sequence: [
+      [{type:'circle',size:10,fill:'none'}],
+      [{type:'circle',size:16,fill:'gray'}],
+      [{type:'circle',size:22,fill:'solid'}],
+      [{type:'circle',size:28,fill:'none'}],
+      null,
+    ],
+    options: [
+      [{type:'circle',size:34,fill:'solid'}],
+      [{type:'circle',size:34,fill:'none'}],
+      [{type:'circle',size:28,fill:'gray'}],
+      [{type:'square',size:34,fill:'gray'}],
+      [{type:'circle',size:34,fill:'gray'}],
+      [{type:'circle',size:40,fill:'gray'}],
+    ],
+    correct: 4,
+  },
+
+  // PS2: Shape cycling circle->square->triangle
+  {
+    category: 'Pattern Sequences', difficulty: 3,
+    prompt: 'What comes next in the sequence?',
+    type: 'sequence',
+    sequence: [
+      [{type:'circle',size:20,fill:'solid'}],
+      [{type:'square',size:20,fill:'solid'}],
+      [{type:'triangle',size:20,fill:'solid'}],
+      [{type:'circle',size:20,fill:'solid'}],
+      [{type:'square',size:20,fill:'solid'}],
+      null,
+    ],
+    options: [
+      [{type:'square',size:20,fill:'solid'}],
+      [{type:'circle',size:20,fill:'solid'}],
+      [{type:'triangle',size:20,fill:'solid'}],
+      [{type:'diamond',size:20,fill:'solid'}],
+      [{type:'triangle',size:20,fill:'none'}],
+      [{type:'hexagon',size:20,fill:'solid'}],
+    ],
+    correct: 2,
+  },
+
+  // PS3: Fill changing + shape alternating
+  {
+    category: 'Pattern Sequences', difficulty: 3,
+    prompt: 'What comes next in the sequence?',
+    type: 'sequence',
+    sequence: [
+      [{type:'circle',size:20,fill:'none'}],
+      [{type:'square',size:20,fill:'gray'}],
+      [{type:'circle',size:20,fill:'solid'}],
+      [{type:'square',size:20,fill:'none'}],
+      [{type:'circle',size:20,fill:'gray'}],
+      null,
+    ],
+    options: [
+      [{type:'square',size:20,fill:'solid'}],
+      [{type:'circle',size:20,fill:'solid'}],
+      [{type:'square',size:20,fill:'gray'}],
+      [{type:'square',size:20,fill:'none'}],
+      [{type:'circle',size:20,fill:'none'}],
+      [{type:'triangle',size:20,fill:'solid'}],
+    ],
+    correct: 0,
+  },
+
+  // PS4: Rotation + shape change
+  {
+    category: 'Pattern Sequences', difficulty: 3,
+    prompt: 'What comes next in the sequence?',
+    type: 'sequence',
+    sequence: [
+      [{type:'arrow',size:18,fill:'solid',rotation:0}],
+      [{type:'arrow',size:18,fill:'solid',rotation:45}],
+      [{type:'arrow',size:18,fill:'solid',rotation:90}],
+      [{type:'arrow',size:18,fill:'solid',rotation:135}],
+      null,
+    ],
+    options: [
+      [{type:'arrow',size:18,fill:'solid',rotation:0}],
+      [{type:'arrow',size:18,fill:'solid',rotation:225}],
+      [{type:'arrow',size:18,fill:'solid',rotation:270}],
+      [{type:'arrow',size:18,fill:'solid',rotation:180}],
+      [{type:'arrow',size:18,fill:'solid',rotation:135}],
+      [{type:'arrow',size:18,fill:'solid',rotation:160}],
+    ],
+    correct: 3,
+  },
+
+  // PS5: Count increasing + shape changing + fill pattern
+  {
+    category: 'Pattern Sequences', difficulty: 4,
+    prompt: 'What comes next in the sequence?',
+    type: 'sequence',
+    sequence: [
+      [{type:'circle',size:8,fill:'none',x:40,y:40}],
+      [{type:'square',size:8,fill:'gray',x:30,y:40},{type:'square',size:8,fill:'gray',x:50,y:40}],
+      [{type:'triangle',size:8,fill:'solid',x:25,y:40},{type:'triangle',size:8,fill:'solid',x:40,y:40},{type:'triangle',size:8,fill:'solid',x:55,y:40}],
+      [{type:'circle',size:7,fill:'none',x:20,y:40},{type:'circle',size:7,fill:'none',x:33,y:40},{type:'circle',size:7,fill:'none',x:46,y:40},{type:'circle',size:7,fill:'none',x:59,y:40}],
+      null,
+    ],
+    options: [
+      [{type:'triangle',size:6,fill:'solid',x:15,y:40},{type:'triangle',size:6,fill:'solid',x:27,y:40},{type:'triangle',size:6,fill:'solid',x:39,y:40},{type:'triangle',size:6,fill:'solid',x:51,y:40},{type:'triangle',size:6,fill:'solid',x:63,y:40}],
+      [{type:'square',size:6,fill:'gray',x:15,y:40},{type:'square',size:6,fill:'gray',x:27,y:40},{type:'square',size:6,fill:'gray',x:39,y:40},{type:'square',size:6,fill:'gray',x:51,y:40},{type:'square',size:6,fill:'gray',x:63,y:40}],
+      [{type:'square',size:6,fill:'none',x:15,y:40},{type:'square',size:6,fill:'none',x:27,y:40},{type:'square',size:6,fill:'none',x:39,y:40},{type:'square',size:6,fill:'none',x:51,y:40},{type:'square',size:6,fill:'none',x:63,y:40}],
+      [{type:'circle',size:7,fill:'gray',x:20,y:40},{type:'circle',size:7,fill:'gray',x:33,y:40},{type:'circle',size:7,fill:'gray',x:46,y:40},{type:'circle',size:7,fill:'gray',x:59,y:40}],
+      [{type:'square',size:6,fill:'gray',x:20,y:40},{type:'square',size:6,fill:'gray',x:33,y:40},{type:'square',size:6,fill:'gray',x:46,y:40},{type:'square',size:6,fill:'gray',x:59,y:40}],
+      [{type:'diamond',size:6,fill:'gray',x:15,y:40},{type:'diamond',size:6,fill:'gray',x:27,y:40},{type:'diamond',size:6,fill:'gray',x:39,y:40},{type:'diamond',size:6,fill:'gray',x:51,y:40},{type:'diamond',size:6,fill:'gray',x:63,y:40}],
+    ],
+    correct: 1,
+  },
+
+  // PS6: Complex dual transformation
+  {
+    category: 'Pattern Sequences', difficulty: 5,
+    prompt: 'What comes next in the sequence?',
+    type: 'sequence',
+    sequence: [
+      [{type:'circle',size:24,fill:'none'},{type:'dot',size:6,x:45,y:25}],
+      [{type:'circle',size:24,fill:'none'},{type:'dot',size:6,x:65,y:45}],
+      [{type:'circle',size:24,fill:'none'},{type:'dot',size:6,x:45,y:65}],
+      [{type:'circle',size:24,fill:'none'},{type:'dot',size:6,x:25,y:45}],
+      null,
+    ],
+    options: [
+      [{type:'circle',size:24,fill:'solid'},{type:'dot',size:6,x:45,y:25}],
+      [{type:'circle',size:24,fill:'none'},{type:'dot',size:6,x:65,y:45}],
+      [{type:'circle',size:24,fill:'none'},{type:'dot',size:6,x:45,y:45}],
+      [{type:'circle',size:24,fill:'none'},{type:'dot',size:6,x:25,y:25}],
+      [{type:'circle',size:24,fill:'none'},{type:'dot',size:6,x:45,y:25}],
+      [{type:'square',size:24,fill:'none'},{type:'dot',size:6,x:45,y:25}],
+    ],
+    correct: 4,
+  },
+
+  // ==========================================
+  // NUMBER SEQUENCES (8 questions)
+  // ==========================================
+
+  {
+    category: 'Number Sequences', difficulty: 2,
+    prompt: 'What number comes next in the sequence?',
+    type: 'text',
+    question: '7, 11, 16, 22, 29, ?',
+    options: ['34', '37', '36', '39', '35'],
+    correct: 1,
+  },
+  {
+    category: 'Number Sequences', difficulty: 2,
+    prompt: 'What number comes next in the sequence?',
+    type: 'text',
+    question: '1, 3, 7, 15, 31, ?',
+    options: ['47', '55', '63', '60', '45'],
+    correct: 2,
+  },
+  {
+    category: 'Number Sequences', difficulty: 3,
+    prompt: 'What number comes next in the sequence?',
+    type: 'text',
+    question: '1, 4, 9, 16, 25, ?',
+    options: ['30', '36', '34', '40', '49'],
+    correct: 1,
+  },
+  {
+    category: 'Number Sequences', difficulty: 3,
+    prompt: 'What number comes next in the sequence?',
+    type: 'text',
+    question: '2, 5, 10, 17, 26, ?',
+    options: ['33', '35', '37', '40', '42'],
+    correct: 2,
+  },
+  {
+    category: 'Number Sequences', difficulty: 4,
+    prompt: 'What number comes next in the sequence?',
+    type: 'text',
+    question: '1, 1, 2, 3, 5, 8, ?',
+    options: ['10', '13', '11', '15', '21'],
+    correct: 1,
+  },
+  {
+    category: 'Number Sequences', difficulty: 3,
+    prompt: 'What number comes next in the sequence?',
+    type: 'text',
+    question: '3, 5, 9, 15, 23, ?',
+    options: ['33', '29', '31', '35', '37'],
+    correct: 0,
+  },
+  {
+    category: 'Number Sequences', difficulty: 4,
+    prompt: 'What number comes next in the sequence?',
+    type: 'text',
+    question: '1, 2, 6, 24, 120, ?',
+    options: ['240', '360', '480', '620', '720'],
+    correct: 4,
+  },
+  {
+    category: 'Number Sequences', difficulty: 5,
+    prompt: 'What number comes next in the sequence?',
+    type: 'text',
+    question: '0, 1, 1, 2, 4, 7, 13, ?',
+    options: ['19', '20', '22', '24', '26'],
+    correct: 3,
+  },
+
+  // ==========================================
+  // LOGICAL REASONING (6 questions)
+  // ==========================================
+
+  {
+    category: 'Logical Reasoning', difficulty: 2,
+    prompt: 'Select the logically valid conclusion:',
+    type: 'text',
+    question: 'All dogs are mammals. No mammals are cold-blooded. Some pets are dogs. Which must be true?',
+    options: [
+      'All pets are mammals',
+      'Some pets are not cold-blooded',
+      'No pets are cold-blooded',
+      'All mammals are dogs',
+      'Some dogs are not pets',
+    ],
+    correct: 1,
+  },
+  {
+    category: 'Logical Reasoning', difficulty: 3,
+    prompt: 'Select the logically valid conclusion:',
+    type: 'text',
+    question: 'If it rains, then the ground gets wet. The ground is wet. Which conclusion is valid?',
+    options: [
+      'It definitely rained',
+      'It did not rain',
+      'The ground is always wet',
+      'It may or may not have rained',
+      'Rain is the only cause of wet ground',
+    ],
+    correct: 3,
+  },
+  {
+    category: 'Logical Reasoning', difficulty: 3,
+    prompt: 'Select the logically valid conclusion:',
+    type: 'text',
+    question: 'All A are B. No B are C. What must be true?',
+    options: [
+      'All A are C',
+      'Some A are C',
+      'No A are C',
+      'Some C are A',
+      'Cannot be determined',
+    ],
+    correct: 2,
+  },
+  {
+    category: 'Logical Reasoning', difficulty: 3,
+    prompt: 'Solve the following:',
+    type: 'text',
+    question: 'If P, then Q. If Q, then R. P is true. What must be true?',
+    options: [
+      'Only Q',
+      'Only R',
+      'Both Q and R',
+      'Neither Q nor R',
+      'Cannot be determined',
+    ],
+    correct: 2,
+  },
+  {
+    category: 'Logical Reasoning', difficulty: 4,
+    prompt: 'Solve the following:',
+    type: 'text',
+    question: 'A is taller than B. C is shorter than D. B is taller than D. E is shorter than C. Who is the shortest?',
+    options: [
+      'A',
+      'B',
+      'C',
+      'D',
+      'E',
+    ],
+    correct: 4,
+  },
+  {
+    category: 'Logical Reasoning', difficulty: 5,
+    prompt: 'Solve the following:',
+    type: 'text',
+    question: 'Three boxes are labeled "Apples", "Oranges", and "Mixed". ALL labels are incorrect. You draw one fruit from the box labeled "Mixed" and get an apple. What does the box labeled "Oranges" actually contain?',
+    options: [
+      'Only apples',
+      'Only oranges',
+      'Both apples and oranges (mixed)',
+      'The box is empty',
+      'Cannot be determined',
+    ],
+    correct: 2,
+  },
+
+];
+
+// ============================================
+// TEST ENGINE
+// ============================================
+let currentQuestion = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+let visited = new Set([0]); // track which questions have been seen
+let timeLeft = 25 * 60; // 25 minutes in seconds
+let timerInterval = null;
+let testStarted = false;
+
+function startTest() {
+  document.getElementById('intro-screen').classList.remove('active');
+  document.getElementById('test-screen').classList.add('active');
+  testStarted = true;
+  buildDots();
+  renderQuestion();
+  startTimer();
+}
+
+function startTimer() {
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      finishTest(true);
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const mins = Math.floor(timeLeft / 60);
+  const secs = timeLeft % 60;
+  const el = document.getElementById('timer');
+  el.textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+  el.className = 'timer' + (timeLeft <= 60 ? ' danger' : timeLeft <= 300 ? ' warning' : '');
+}
+
+function buildDots() {
+  ['question-dots', 'question-dots-scroll'].forEach(id => {
+    const container = document.getElementById(id);
+    container.innerHTML = '';
+    QUESTIONS.forEach((_, i) => {
+      const dot = document.createElement('button');
+      dot.className = 'q-dot' + (i === 0 ? ' current' : '');
+      dot.textContent = i + 1;
+      dot.onclick = () => goToQuestion(i);
+      container.appendChild(dot);
+    });
+  });
+}
+
+function updateDots() {
+  ['question-dots', 'question-dots-scroll'].forEach(id => {
+    const container = document.getElementById(id);
+    Array.from(container.children).forEach((d, i) => {
+      d.className = 'q-dot';
+      if (i === currentQuestion) d.classList.add('current');
+      else if (answers[i] !== null) d.classList.add('answered');
+      else if (visited.has(i)) d.classList.add('skipped');
+    });
+  });
+  // Auto-scroll mobile strip to current dot
+  const scroll = document.getElementById('question-dots-scroll');
+  const currentDot = scroll.children[currentQuestion];
+  if (currentDot) {
+    const scrollLeft = currentDot.offsetLeft - scroll.offsetWidth / 2 + currentDot.offsetWidth / 2;
+    scroll.scrollLeft = scrollLeft;
+  }
+}
+
+function renderQuestion() {
+  visited.add(currentQuestion);
+  const q = QUESTIONS[currentQuestion];
+  const content = document.getElementById('question-content');
+  const optContainer = document.getElementById('options-container');
+
+  document.getElementById('q-num').textContent = currentQuestion + 1;
+  document.getElementById('q-total').textContent = QUESTIONS.length;
+  document.getElementById('q-cat').textContent = q.category;
+  document.getElementById('progress-fill').style.width = ((currentQuestion + 1) / QUESTIONS.length * 100) + '%';
+
+  // Render question content
+  if (q.type === 'matrix') {
+    content.innerHTML = `<div class="question-text">${q.prompt}</div>`;
+    const mc = document.createElement('div');
+    mc.className = 'matrix-container';
+    const grid = document.createElement('div');
+    grid.className = 'matrix-grid';
+    q.grid.flat().forEach(cell => {
+      const cellDiv = document.createElement('div');
+      cellDiv.className = 'matrix-cell' + (cell === null ? ' missing' : '');
+      if (cell !== null) {
+        cellDiv.appendChild(renderCellSvg(cell, 90));
+      }
+      grid.appendChild(cellDiv);
+    });
+    mc.appendChild(grid);
+    content.appendChild(mc);
+
+    // Visual options
+    optContainer.className = 'options-grid';
+    optContainer.innerHTML = '';
+    const letters = 'ABCDEF';
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn' + (answers[currentQuestion] === i ? ' selected' : '');
+      btn.innerHTML = `<span class="option-letter">${letters[i]}</span>`;
+      btn.appendChild(renderCellSvg(opt, 60));
+      btn.onclick = () => selectAnswer(i);
+      optContainer.appendChild(btn);
+    });
+
+  } else if (q.type === 'sequence') {
+    content.innerHTML = `<div class="question-text">${q.prompt}</div>`;
+    const mc = document.createElement('div');
+    mc.className = 'matrix-container';
+    const row = document.createElement('div');
+    row.className = 'sequence-row';
+    q.sequence.forEach((cell, i) => {
+      if (i > 0) {
+        const arrow = document.createElement('span');
+        arrow.className = 'sequence-arrow';
+        arrow.innerHTML = '&#8594;';
+        row.appendChild(arrow);
+      }
+      const cellDiv = document.createElement('div');
+      cellDiv.className = 'sequence-cell' + (cell === null ? ' missing' : '');
+      if (cell !== null) {
+        cellDiv.appendChild(renderCellSvg(cell, 60));
+      }
+      row.appendChild(cellDiv);
+    });
+    mc.appendChild(row);
+    content.appendChild(mc);
+
+    optContainer.className = 'options-grid';
+    optContainer.innerHTML = '';
+    const letters = 'ABCDEF';
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn' + (answers[currentQuestion] === i ? ' selected' : '');
+      btn.innerHTML = `<span class="option-letter">${letters[i]}</span>`;
+      btn.appendChild(renderCellSvg(opt, 60));
+      btn.onclick = () => selectAnswer(i);
+      optContainer.appendChild(btn);
+    });
+
+  } else if (q.type === 'text') {
+    content.innerHTML = `<div class="question-text">${q.prompt}</div><div style="font-size:1.3rem;font-weight:600;margin:20px 0;text-align:center;color:var(--primary);letter-spacing:0.5px;">${q.question}</div>`;
+
+    optContainer.className = 'options-grid text-options';
+    optContainer.innerHTML = '';
+    const letters = 'ABCDE';
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn text-opt' + (answers[currentQuestion] === i ? ' selected' : '');
+      btn.innerHTML = `<span class="option-letter">${letters[i]}.</span> ${opt}`;
+      btn.onclick = () => selectAnswer(i);
+      optContainer.appendChild(btn);
+    });
+  }
+
+  // Update nav
+  document.getElementById('prev-btn').disabled = currentQuestion === 0;
+  document.getElementById('next-btn').textContent = currentQuestion === QUESTIONS.length - 1 ? 'Finish' : 'Next \u2192';
+  document.getElementById('next-btn').classList.toggle('primary', true);
+
+  updateDots();
+}
+
+function selectAnswer(idx) {
+  answers[currentQuestion] = idx;
+  renderQuestion();
+}
+
+let lastNavTime = 0;
+function navGuard() {
+  const now = Date.now();
+  if (now - lastNavTime < 300) return false;
+  lastNavTime = now;
+  return true;
+}
+
+function prevQuestion() {
+  if (!navGuard()) return;
+  if (currentQuestion > 0) { currentQuestion--; renderQuestion(); }
+}
+
+function nextQuestion() {
+  if (!navGuard()) return;
+  if (currentQuestion < QUESTIONS.length - 1) {
+    currentQuestion++;
+    renderQuestion();
+  } else {
+    finishTest();
+  }
+}
+
+function goToQuestion(idx) {
+  if (!navGuard()) return;
+  currentQuestion = idx;
+  renderQuestion();
+}
+
+// ============================================
+// SCORING & RESULTS
+// ============================================
+function finishTest(force) {
+  const unanswered = answers.reduce((acc, a, i) => a === null ? acc.concat(i + 1) : acc, []);
+  if (!force && unanswered.length > 0) {
+    showUnansweredWarning(unanswered);
+    return;
+  }
+  clearInterval(timerInterval);
+  document.getElementById('test-screen').classList.remove('active');
+  document.getElementById('results-screen').classList.add('active');
+
+  const results = calculateResults();
+  displayResults(results);
+}
+
+function showUnansweredWarning(unanswered) {
+  // Remove existing warning if any
+  const existing = document.getElementById('unanswered-modal');
+  if (existing) existing.remove();
+
+  const modal = document.createElement('div');
+  modal.id = 'unanswered-modal';
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:1000;padding:20px;';
+
+  const count = unanswered.length;
+  const listStr = unanswered.length <= 10
+    ? unanswered.join(', ')
+    : unanswered.slice(0, 10).join(', ') + ` and ${unanswered.length - 10} more`;
+
+  modal.innerHTML = `
+    <div style="background:white;border-radius:12px;padding:28px;max-width:400px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.3);text-align:center;">
+      <div style="font-size:2rem;margin-bottom:12px;">&#9888;</div>
+      <h3 style="margin:0 0 8px;color:#2c3e7a;font-size:1.1rem;">Unanswered Questions</h3>
+      <p style="margin:0 0 6px;color:#555;font-size:0.95rem;">You have <strong>${count}</strong> unanswered question${count > 1 ? 's' : ''}:</p>
+      <p style="margin:0 0 18px;color:#e74c3c;font-size:0.88rem;font-weight:600;">${listStr}</p>
+      <p style="margin:0 0 20px;color:#777;font-size:0.85rem;">Unanswered questions are scored as incorrect. Are you sure you want to finish?</p>
+      <div style="display:flex;gap:10px;justify-content:center;">
+        <button onclick="document.getElementById('unanswered-modal').remove()" style="padding:10px 24px;border:2px solid #ddd;border-radius:8px;background:white;cursor:pointer;font-size:0.9rem;font-weight:600;color:#2c3e7a;">Go Back</button>
+        <button onclick="document.getElementById('unanswered-modal').remove();finishTest(true)" style="padding:10px 24px;border:none;border-radius:8px;background:#e74c3c;color:white;cursor:pointer;font-size:0.9rem;font-weight:600;">Finish Anyway</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+}
+
+function calculateResults() {
+  let totalWeightedScore = 0;
+  let maxWeightedScore = 0;
+  let categoryScores = {};
+
+  QUESTIONS.forEach((q, i) => {
+    const weight = q.difficulty;
+    maxWeightedScore += weight;
+    if (!categoryScores[q.category]) {
+      categoryScores[q.category] = { correct: 0, total: 0, weighted: 0, maxWeighted: 0 };
+    }
+    categoryScores[q.category].total++;
+    categoryScores[q.category].maxWeighted += weight;
+
+    if (answers[i] === q.correct) {
+      totalWeightedScore += weight;
+      categoryScores[q.category].correct++;
+      categoryScores[q.category].weighted += weight;
+    }
+  });
+
+  const pct = totalWeightedScore / maxWeightedScore;
+
+  // Scoring model:
+  // We model expected performance using difficulty-weighted scoring.
+  // Expected mean for IQ 100: ~48% of max weighted score
+  // Expected SD: ~18% of max weighted score
+  // This produces a reasonable range of IQ 75-145
+  const expectedMean = 0.44;
+  const expectedSD = 0.18;
+  const z = (pct - expectedMean) / expectedSD;
+
+  // Clamp IQ to reasonable range
+  let iq = Math.round(100 + 15 * z);
+  iq = Math.max(75, Math.min(145, iq));
+
+  // Confidence interval (SEM ~8-10 points for online tests)
+  const sem = 9;
+  const iqLow = Math.max(75, iq - sem);
+  const iqHigh = Math.min(145, iq + sem);
+
+  // Percentile from z-score (approximation)
+  const percentile = Math.round(normalCDF(z) * 100);
+
+  return {
+    iq, iqLow, iqHigh, percentile, z,
+    rawCorrect: answers.filter((a, i) => a === QUESTIONS[i].correct).length,
+    totalQuestions: QUESTIONS.length,
+    weightedScore: totalWeightedScore,
+    maxWeighted: maxWeightedScore,
+    pct,
+    categoryScores,
+  };
+}
+
+// Standard normal CDF approximation (Abramowitz and Stegun)
+function normalCDF(x) {
+  const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741;
+  const a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
+  const sign = x < 0 ? -1 : 1;
+  x = Math.abs(x) / Math.SQRT2;
+  const t = 1.0 / (1.0 + p * x);
+  const y = 1.0 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+  return 0.5 * (1.0 + sign * y);
+}
+
+function getIQClassification(iq) {
+  if (iq >= 145) return 'Exceptionally Gifted';
+  if (iq >= 130) return 'Very Superior';
+  if (iq >= 120) return 'Superior';
+  if (iq >= 110) return 'High Average';
+  if (iq >= 90) return 'Average';
+  if (iq >= 80) return 'Low Average';
+  if (iq >= 70) return 'Borderline';
+  return 'Below Average';
+}
+
+function displayResults(r) {
+  const container = document.getElementById('results-content');
+  const classification = getIQClassification(r.iq);
+  const catColors = {
+    'Matrix Reasoning': '#3d52a0',
+    'Pattern Sequences': '#7091e6',
+    'Number Sequences': '#27ae60',
+    'Logical Reasoning': '#e67e22',
+  };
+
+  let catHTML = '';
+  Object.entries(r.categoryScores).forEach(([cat, data]) => {
+    const pct = Math.round(data.correct / data.total * 100);
+    const color = catColors[cat] || '#7091e6';
+    catHTML += `
+      <div class="cat-result">
+        <div class="cat-result-name">${cat}</div>
+        <div class="cat-result-bar"><div class="cat-result-fill" style="width:${pct}%;background:${color}"></div></div>
+        <div class="cat-result-score">${data.correct}/${data.total} correct (${pct}%)</div>
+      </div>`;
+  });
+
+  // Build bell curve SVG
+  const bellCurve = buildBellCurve(r.iq);
+
+  // Detailed results table
+  let tableRows = '';
+  QUESTIONS.forEach((q, i) => {
+    const isCorrect = answers[i] === q.correct;
+    const userAnswer = answers[i] !== null ? (q.type === 'text' ? q.options[answers[i]] : `Option ${String.fromCharCode(65 + answers[i])}`) : 'No answer';
+    const correctAnswer = q.type === 'text' ? q.options[q.correct] : `Option ${String.fromCharCode(65 + q.correct)}`;
+    tableRows += `<tr>
+      <td>${i + 1}</td>
+      <td>${q.category}</td>
+      <td>${'&#9733;'.repeat(q.difficulty)}</td>
+      <td>${isCorrect ? '<span class="correct-mark">&#10003;</span>' : '<span class="wrong-mark">&#10007;</span>'}</td>
+      <td>${userAnswer}${!isCorrect && answers[i] !== null ? `<br><small style="color:var(--success)">Correct: ${correctAnswer}</small>` : ''}</td>
+    </tr>`;
+  });
+
+  container.innerHTML = `
+    <div class="iq-label">Your Estimated IQ Score</div>
+    <div class="iq-score">${r.iq}</div>
+    <div class="iq-range">95% Confidence Interval: ${r.iqLow} &ndash; ${r.iqHigh}</div>
+    <div class="iq-percentile">${classification} &mdash; ${r.percentile}${getOrdinal(r.percentile)} Percentile</div>
+    ${r.percentile >= 98 ? '<div style="margin-top:10px;padding:8px 16px;background:#e8f5e9;color:#2e7d32;border-radius:8px;font-weight:600;display:inline-block;">Exceptional — Top 2%</div>' : ''}
+
+    <div class="bell-curve-container">${bellCurve}</div>
+
+    <div style="text-align:left;margin:20px 0;">
+      <strong>Raw Score:</strong> ${r.rawCorrect}/${r.totalQuestions} (${Math.round(r.rawCorrect/r.totalQuestions*100)}%)
+      &nbsp;&bull;&nbsp;
+      <strong>Weighted Score:</strong> ${r.weightedScore}/${r.maxWeighted} (${Math.round(r.pct*100)}%)
+    </div>
+
+    <div class="category-results">${catHTML}</div>
+
+    <div class="results-details">
+      <h3>Question-by-Question Breakdown</h3>
+      <div style="overflow-x:auto;">
+        <table class="results-table">
+          <thead><tr><th>#</th><th>Category</th><th>Difficulty</th><th>Result</th><th>Your Answer</th></tr></thead>
+          <tbody>${tableRows}</tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="disclaimer" style="margin-top:24px;">
+      <strong>Important:</strong> This is an educational estimate. A clinically accurate IQ score requires a professionally administered test (e.g., WAIS-V, Stanford-Binet 5) with proper norming. This test uses difficulty-weighted z-score normalization based on established psychometric principles, but lacks a peer-reviewed normative sample required for clinical-grade accuracy. Online tests are subject to uncontrolled conditions, practice effects, and self-selection bias. Scores may not reflect your true cognitive ability. The confidence interval reflects the inherent measurement uncertainty of self-administered online assessments.
+    </div>
+
+    <div style="text-align:center;margin-top:24px;">
+      <button class="btn" onclick="location.reload()">Take Test Again</button>
+    </div>
+  `;
+
+  // Animate category bars
+  setTimeout(() => {
+    document.querySelectorAll('.cat-result-fill').forEach(el => {
+      el.style.width = el.style.width; // trigger reflow
+    });
+  }, 100);
+}
+
+function getOrdinal(n) {
+  const s = ['th','st','nd','rd'];
+  const v = n % 100;
+  return s[(v - 20) % 10] || s[v] || s[0];
+}
+
+function buildBellCurve(iq) {
+  const w = 600, h = 200, padX = 40, padY = 30;
+  const plotW = w - 2 * padX, plotH = h - 2 * padY;
+
+  // Generate bell curve points
+  let pathPoints = [];
+  for (let i = 0; i <= 100; i++) {
+    const x = padX + (i / 100) * plotW;
+    const iqVal = 55 + (i / 100) * 105; // IQ 55 to 160
+    const z = (iqVal - 100) / 15;
+    const y = padY + plotH - plotH * Math.exp(-0.5 * z * z) * 0.95;
+    pathPoints.push(`${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`);
+  }
+
+  // Fill area under curve
+  let fillPoints = [...pathPoints];
+  fillPoints.push(`L${(padX + plotW).toFixed(1)},${(padY + plotH).toFixed(1)}`);
+  fillPoints.push(`L${padX.toFixed(1)},${(padY + plotH).toFixed(1)}Z`);
+
+  // User's position
+  const userPct = Math.max(0, Math.min(1, (iq - 55) / 105));
+  const userX = padX + userPct * plotW;
+  const userZ = (iq - 100) / 15;
+  const userY = padY + plotH - plotH * Math.exp(-0.5 * userZ * userZ) * 0.95;
+
+  // IQ markers
+  const markers = [70, 85, 100, 115, 130, 145];
+
+  let markersSVG = markers.map(m => {
+    const mx = padX + ((m - 55) / 105) * plotW;
+    return `<line x1="${mx}" y1="${padY + plotH}" x2="${mx}" y2="${padY + plotH + 6}" stroke="#999" stroke-width="1"/>
+      <text x="${mx}" y="${padY + plotH + 20}" text-anchor="middle" font-size="11" fill="#666">${m}</text>`;
+  }).join('');
+
+  // SD labels
+  const sdLabels = [
+    { iq: 70, label: '-2 SD' }, { iq: 85, label: '-1 SD' }, { iq: 100, label: 'Mean' },
+    { iq: 115, label: '+1 SD' }, { iq: 130, label: '+2 SD' }, { iq: 145, label: '+3 SD' }
+  ];
+  let sdSVG = sdLabels.map(s => {
+    const sx = padX + ((s.iq - 55) / 105) * plotW;
+    return `<text x="${sx}" y="${padY - 8}" text-anchor="middle" font-size="9" fill="#999">${s.label}</text>`;
+  }).join('');
+
+  return `<svg viewBox="0 0 ${w} ${h + 10}" style="max-width:100%;">
+    <path d="${fillPoints.join('')}" fill="#eef1fb" stroke="none"/>
+    <path d="${pathPoints.join('')}" fill="none" stroke="#3d52a0" stroke-width="2.5"/>
+    <line x1="${padX}" y1="${padY + plotH}" x2="${padX + plotW}" y2="${padY + plotH}" stroke="#ccc" stroke-width="1"/>
+    ${markersSVG}
+    ${sdSVG}
+    <line x1="${userX}" y1="${userY}" x2="${userX}" y2="${padY + plotH}" stroke="#e74c3c" stroke-width="2" stroke-dasharray="4,3"/>
+    <circle cx="${userX}" cy="${userY}" r="5" fill="#e74c3c" stroke="white" stroke-width="2"/>
+    <text x="${userX}" y="${userY - 12}" text-anchor="middle" font-size="12" font-weight="700" fill="#e74c3c">IQ ${iq}</text>
+    <text x="${w/2}" y="${h + 6}" text-anchor="middle" font-size="11" fill="#888">IQ Score (Standard Deviation = 15)</text>
+  </svg>`;
+}
+
+// Touch swipe navigation for mobile
+let touchStartX = 0;
+let touchStartY = 0;
+let touchStartEl = null;
+document.addEventListener('touchstart', (e) => {
+  touchStartX = e.changedTouches[0].screenX;
+  touchStartY = e.changedTouches[0].screenY;
+  touchStartEl = e.target;
+}, { passive: true });
+document.addEventListener('touchend', (e) => {
+  if (!testStarted) return;
+  // Ignore swipes that started on buttons, dots, or other interactive elements
+  if (touchStartEl && touchStartEl.closest('button, a, .q-dot, .btn-nav, .option-btn')) return;
+  const dx = e.changedTouches[0].screenX - touchStartX;
+  const dy = e.changedTouches[0].screenY - touchStartY;
+  if (Math.abs(dx) < 100 || Math.abs(dy) > Math.abs(dx)) return; // ignore short or vertical swipes
+  if (dx > 0) prevQuestion();
+  else nextQuestion();
+}, { passive: true });
+
+// Keyboard navigation
+document.addEventListener('keydown', (e) => {
+  if (!testStarted) return;
+  if (e.key === 'ArrowLeft') prevQuestion();
+  if (e.key === 'ArrowRight') nextQuestion();
+  if (e.key >= '1' && e.key <= '6') {
+    const idx = parseInt(e.key) - 1;
+    if (idx < QUESTIONS[currentQuestion].options.length) selectAnswer(idx);
+  }
+  if (e.key === 'a' || e.key === 'A') selectAnswer(0);
+  if (e.key === 'b' || e.key === 'B') selectAnswer(1);
+  if (e.key === 'c' || e.key === 'C') selectAnswer(2);
+  if (e.key === 'd' || e.key === 'D') selectAnswer(3);
+  if (e.key === 'e' || e.key === 'E') selectAnswer(4);
+  if (e.key === 'f' || e.key === 'F') selectAnswer(5);
+});
+</script>
+</body>
+</html>

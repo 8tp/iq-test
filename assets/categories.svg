@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 120">
+  <rect width="600" height="120" rx="12" fill="#f8f9fc"/>
+
+  <!-- Matrix Reasoning -->
+  <g transform="translate(18, 15)">
+    <rect width="130" height="90" rx="8" fill="white" stroke="#3d52a0" stroke-width="1.5"/>
+    <rect x="10" y="8" width="24" height="24" rx="2" fill="#eef1fb" stroke="#3d52a0" stroke-width="1"/>
+    <rect x="38" y="8" width="24" height="24" rx="2" fill="#eef1fb" stroke="#3d52a0" stroke-width="1"/>
+    <rect x="66" y="8" width="24" height="24" rx="2" fill="#eef1fb" stroke="#3d52a0" stroke-width="1"/>
+    <rect x="10" y="36" width="24" height="24" rx="2" fill="#eef1fb" stroke="#3d52a0" stroke-width="1"/>
+    <rect x="38" y="36" width="24" height="24" rx="2" fill="#eef1fb" stroke="#3d52a0" stroke-width="1"/>
+    <rect x="66" y="36" width="24" height="24" rx="2" fill="#7091e620" stroke="#7091e6" stroke-width="1" stroke-dasharray="3,2"/>
+    <text x="78" y="53" text-anchor="middle" font-size="14" font-weight="700" fill="#7091e6">?</text>
+    <circle cx="22" cy="20" r="6" fill="none" stroke="#3d52a0" stroke-width="1.2"/>
+    <circle cx="50" cy="20" r="6" fill="#3d52a0"/>
+    <polygon points="78,14 84,26 72,26" fill="none" stroke="#3d52a0" stroke-width="1.2"/>
+    <rect x="16" y="42" width="12" height="12" fill="none" stroke="#3d52a0" stroke-width="1.2"/>
+    <polygon points="50,42 56,54 44,54" fill="#3d52a0"/>
+    <text x="50" y="80" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9" font-weight="600" fill="#3d52a0">Matrix (15)</text>
+  </g>
+
+  <!-- Pattern Sequences -->
+  <g transform="translate(165, 15)">
+    <rect width="130" height="90" rx="8" fill="white" stroke="#7091e6" stroke-width="1.5"/>
+    <circle cx="22" cy="30" r="8" fill="none" stroke="#7091e6" stroke-width="1.5"/>
+    <text x="40" y="34" font-size="12" fill="#aaa">&gt;</text>
+    <rect x="50" y="22" width="16" height="16" fill="none" stroke="#7091e6" stroke-width="1.5"/>
+    <text x="76" y="34" font-size="12" fill="#aaa">&gt;</text>
+    <polygon points="96,22 104,38 88,38" fill="none" stroke="#7091e6" stroke-width="1.5"/>
+    <text x="115" y="34" font-size="12" fill="#aaa">&gt;</text>
+    <rect x="97" y="47" width="16" height="16" rx="2" fill="#7091e620" stroke="#7091e6" stroke-width="1" stroke-dasharray="3,2"/>
+    <text x="105" y="59" text-anchor="middle" font-size="10" font-weight="700" fill="#7091e6">?</text>
+    <text x="65" y="80" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9" font-weight="600" fill="#7091e6">Sequences (6)</text>
+  </g>
+
+  <!-- Number Sequences -->
+  <g transform="translate(312, 15)">
+    <rect width="130" height="90" rx="8" fill="white" stroke="#27ae60" stroke-width="1.5"/>
+    <text x="65" y="35" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#27ae60" letter-spacing="1">7, 11, 16, ?</text>
+    <text x="65" y="55" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#27ae6080">+4  +5  +?</text>
+    <text x="65" y="80" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9" font-weight="600" fill="#27ae60">Numbers (8)</text>
+  </g>
+
+  <!-- Logical Reasoning -->
+  <g transform="translate(459, 15)">
+    <rect width="130" height="90" rx="8" fill="white" stroke="#e67e22" stroke-width="1.5"/>
+    <text x="65" y="24" text-anchor="middle" font-family="system-ui, sans-serif" font-size="8.5" fill="#e67e22">All A are B</text>
+    <text x="65" y="38" text-anchor="middle" font-family="system-ui, sans-serif" font-size="8.5" fill="#e67e22">No B are C</text>
+    <line x1="30" y1="44" x2="100" y2="44" stroke="#e67e2240" stroke-width="1"/>
+    <text x="65" y="58" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9" font-weight="600" fill="#e67e22">&#8756; No A are C</text>
+    <text x="65" y="80" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9" font-weight="600" fill="#e67e22">Logic (6)</text>
+  </g>
+</svg>

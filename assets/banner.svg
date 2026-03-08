@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 200">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#2c3e7a"/>
+      <stop offset="100%" style="stop-color:#3d52a0"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#7091e6"/>
+      <stop offset="100%" style="stop-color:#8697c4"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="200" rx="12" fill="url(#bg)"/>
+
+  <!-- Decorative shapes -->
+  <circle cx="90" cy="100" r="28" fill="none" stroke="#ffffff20" stroke-width="2.5"/>
+  <rect x="132" y="72" width="56" height="56" rx="2" fill="none" stroke="#ffffff20" stroke-width="2.5"/>
+  <polygon points="220,72 248,128 192,128" fill="none" stroke="#ffffff20" stroke-width="2.5"/>
+
+  <!-- Matrix grid hint -->
+  <g transform="translate(640, 50)">
+    <rect x="0" y="0" width="36" height="36" rx="3" fill="#ffffff15" stroke="#ffffff30" stroke-width="1"/>
+    <rect x="40" y="0" width="36" height="36" rx="3" fill="#ffffff15" stroke="#ffffff30" stroke-width="1"/>
+    <rect x="80" y="0" width="36" height="36" rx="3" fill="#ffffff15" stroke="#ffffff30" stroke-width="1"/>
+    <rect x="0" y="40" width="36" height="36" rx="3" fill="#ffffff15" stroke="#ffffff30" stroke-width="1"/>
+    <rect x="40" y="40" width="36" height="36" rx="3" fill="#ffffff15" stroke="#ffffff30" stroke-width="1"/>
+    <rect x="80" y="40" width="36" height="36" rx="3" fill="#ffffff15" stroke="#ffffff30" stroke-width="1"/>
+    <rect x="0" y="80" width="36" height="36" rx="3" fill="#ffffff15" stroke="#ffffff30" stroke-width="1"/>
+    <rect x="40" y="80" width="36" height="36" rx="3" fill="#ffffff15" stroke="#ffffff30" stroke-width="1"/>
+    <rect x="80" y="80" width="36" height="36" rx="3" fill="#7091e640" stroke="#7091e680" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <text x="98" y="105" text-anchor="middle" font-size="18" font-weight="700" fill="#7091e6">?</text>
+
+    <!-- Tiny shapes in grid -->
+    <circle cx="18" cy="18" r="8" fill="none" stroke="#ffffffaa" stroke-width="1.5"/>
+    <circle cx="58" cy="18" r="8" fill="#ffffffaa"/>
+    <rect x="86" y="10" width="16" height="16" fill="none" stroke="#ffffffaa" stroke-width="1.5"/>
+    <polygon points="18,58 26,72 10,72" fill="none" stroke="#ffffffaa" stroke-width="1.5"/>
+    <polygon points="58,58 66,72 50,72" fill="#ffffffaa"/>
+    <circle cx="18" cy="98" r="8" fill="#ffffffaa"/>
+  </g>
+
+  <!-- Title -->
+  <text x="310" y="90" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="32" font-weight="700" fill="white" letter-spacing="0.5">Cognitive Assessment Test</text>
+  <text x="310" y="120" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="15" fill="url(#accent)" letter-spacing="1">STANDARDIZED INTELLIGENCE EVALUATION</text>
+
+  <!-- Stats bar -->
+  <g transform="translate(130, 145)">
+    <text x="0" y="14" font-family="system-ui, sans-serif" font-size="12" fill="#ffffff90" font-weight="600">35 Questions</text>
+    <circle cx="95" cy="9" r="2" fill="#ffffff40"/>
+    <text x="108" y="14" font-family="system-ui, sans-serif" font-size="12" fill="#ffffff90" font-weight="600">25 Minutes</text>
+    <circle cx="200" cy="9" r="2" fill="#ffffff40"/>
+    <text x="213" y="14" font-family="system-ui, sans-serif" font-size="12" fill="#ffffff90" font-weight="600">4 Categories</text>
+    <circle cx="310" cy="9" r="2" fill="#ffffff40"/>
+    <text x="323" y="14" font-family="system-ui, sans-serif" font-size="12" fill="#ffffff90" font-weight="600">IQ 75 - 145</text>
+  </g>
+</svg>

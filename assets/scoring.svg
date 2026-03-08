@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 260">
+  <defs>
+    <linearGradient id="curve-fill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#7091e6;stop-opacity:0.3"/>
+      <stop offset="100%" style="stop-color:#7091e6;stop-opacity:0.05"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="600" height="260" rx="12" fill="#f8f9fc"/>
+  <text x="300" y="30" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#2c3e7a" letter-spacing="0.5">SCORING MODEL — BELL CURVE DISTRIBUTION</text>
+
+  <!-- Axis -->
+  <line x1="50" y1="200" x2="550" y2="200" stroke="#ccc" stroke-width="1"/>
+
+  <!-- Bell curve -->
+  <path d="M50,200 C50,200 100,198 150,185 C200,160 230,110 260,70 C280,48 295,40 300,38 C305,40 320,48 340,70 C370,110 400,160 450,185 C500,198 550,200 550,200 L550,200 L50,200 Z" fill="url(#curve-fill)" stroke="#3d52a0" stroke-width="2.5"/>
+
+  <!-- SD markers -->
+  <g font-family="system-ui, sans-serif" font-size="11" fill="#888" text-anchor="middle">
+    <line x1="113" y1="200" x2="113" y2="206" stroke="#aaa"/>
+    <text x="113" y="220">70</text>
+    <text x="113" y="235" font-size="9" fill="#aaa">-2 SD</text>
+
+    <line x1="200" y1="200" x2="200" y2="206" stroke="#aaa"/>
+    <text x="200" y="220">85</text>
+    <text x="200" y="235" font-size="9" fill="#aaa">-1 SD</text>
+
+    <line x1="300" y1="200" x2="300" y2="206" stroke="#aaa"/>
+    <text x="300" y="220" font-weight="600" fill="#2c3e7a">100</text>
+    <text x="300" y="235" font-size="9" fill="#aaa">Mean</text>
+
+    <line x1="400" y1="200" x2="400" y2="206" stroke="#aaa"/>
+    <text x="400" y="220">115</text>
+    <text x="400" y="235" font-size="9" fill="#aaa">+1 SD</text>
+
+    <line x1="487" y1="200" x2="487" y2="206" stroke="#aaa"/>
+    <text x="487" y="220">130</text>
+    <text x="487" y="235" font-size="9" fill="#aaa">+2 SD</text>
+  </g>
+
+  <!-- Example marker -->
+  <line x1="380" y1="90" x2="380" y2="200" stroke="#e74c3c" stroke-width="2" stroke-dasharray="5,4"/>
+  <circle cx="380" cy="90" r="5" fill="#e74c3c" stroke="white" stroke-width="2"/>
+  <text x="380" y="78" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#e74c3c">IQ 112</text>
+
+  <!-- Labels -->
+  <text x="300" y="252" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#999">IQ Score (Standard Deviation = 15)</text>
+</svg>
