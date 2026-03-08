@@ -6,7 +6,7 @@
 
 A free, open-source IQ estimation tool built as a single HTML file. No server, no tracking, no sign-up — just open it in a browser and go.
 
-**[Take the test](https://huntermeherin.github.io/iq-test/)** (GitHub Pages)
+**[Take the test](https://8tp.github.io/iq-test/)** (GitHub Pages)
 
 ---
 
