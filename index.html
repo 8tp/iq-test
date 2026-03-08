@@ -400,6 +400,16 @@ body {
 .results-table th { font-weight: 600; color: var(--text-light); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px; }
 .correct-mark { color: var(--success); font-weight: 700; }
 .wrong-mark { color: var(--danger); font-weight: 700; }
+.review-answer {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+.review-answer svg { width: 40px; height: 40px; }
+.review-option-label { font-weight: 600; color: var(--primary); }
+.review-correct { margin-top: 8px; }
 
 /* TABLET */
 @media (max-width: 768px) {
@@ -517,7 +527,7 @@ body {
 
 <div class="header">
   <h1>Cognitive Assessment Test</h1>
-  <p>Standardized Intelligence Evaluation</p>
+  <p>Timed Reasoning Challenge</p>
 </div>
 
 <div class="container">
@@ -525,7 +535,7 @@ body {
   <div id="intro-screen" class="screen active">
     <div class="intro-card">
       <h2>About This Test</h2>
-      <p>This test measures general cognitive ability (g-factor) across multiple domains, modeled after standardized intelligence assessments. It emphasizes culture-fair, nonverbal reasoning to minimize language and educational bias.</p>
+      <p>This is a timed reasoning challenge inspired by IQ-style puzzle formats. It combines visual, numerical, and logical items to give you an informal practice score rather than a standardized clinical result.</p>
 
       <div class="category-grid">
         <div class="cat-item">
@@ -549,7 +559,7 @@ body {
       <h2>Instructions</h2>
       <ul>
         <li><strong>35 questions</strong> in <strong>25 minutes</strong></li>
-        <li>Questions increase in difficulty within each category</li>
+        <li>Questions are grouped by category and span moderate to very hard difficulty</li>
         <li>You may navigate between questions freely</li>
         <li>Each question has one correct answer</li>
         <li>No penalty for guessing &mdash; answer every question</li>
@@ -561,7 +571,7 @@ body {
       </div>
 
       <div class="disclaimer">
-        <strong>Important Disclaimer:</strong> This is an informal educational tool and <strong>should not be used for any clinical purpose</strong>. While it employs established psychometric principles (g-factor measurement, difficulty-weighted scoring, z-score normalization), a clinically accurate IQ score requires a professionally administered, individually normed test such as the WAIS-V or Stanford-Binet 5. Online tests are affected by uncontrolled testing conditions, self-selection bias, and practice effects. Results should be interpreted as a rough estimate with a confidence interval of &plusmn;10 points or more.
+        <strong>Important Disclaimer:</strong> This is an informal educational tool and <strong>should not be used for any clinical purpose</strong>. The final score is a heuristic estimate based on this question set, not a professionally normed IQ result. Online tests are affected by uncontrolled conditions, self-selection bias, repeat exposure, and device differences. Treat the result as practice feedback, not a diagnosis.
       </div>
     </div>
   </div>
@@ -742,7 +752,7 @@ function renderCellSvg(shapes, displaySize) {
 // ============================================
 // QUESTION DEFINITIONS
 // ============================================
-const QUESTIONS = [
+const QUESTION_BANK = [
 
   // ==========================================
   // MATRIX REASONING (10 questions)
@@ -876,7 +886,7 @@ const QUESTIONS = [
 
   // M7: Size decreasing + fill rotating + shape constant per row
   {
-    category: 'Matrix Reasoning', difficulty: 4,
+    category: 'Matrix Reasoning', difficulty: 3,
     prompt: 'Which option completes the pattern?',
     type: 'matrix',
     grid: [
@@ -925,14 +935,13 @@ const QUESTIONS = [
     correct: 4,
   },
 
-  // M9: Complex - shape morphing + rotation + size change
+  // M9: Shape + fill + dot-count integration
   {
-    category: 'Matrix Reasoning', difficulty: 5,
+    category: 'Matrix Reasoning', difficulty: 4,
     prompt: 'Which option completes the pattern?',
     type: 'matrix',
     grid: [
       // Row: outer shape circle->square->triangle
-      // Col: rotation 0->90->180
       // Fill pattern: col1=none, col2=striped, col3=solid
       // Inner element: dot count = row+1 (1,2,3)
       [[{type:'circle',size:28,fill:'none'},{type:'dot',size:5,x:45,y:45}],
@@ -956,9 +965,9 @@ const QUESTIONS = [
     correct: 1,
   },
 
-  // M10: Hardest - XOR/overlay logic with multiple shape properties
+  // M10: Overlay logic with transformed outer/inner shapes
   {
-    category: 'Matrix Reasoning', difficulty: 5,
+    category: 'Matrix Reasoning', difficulty: 4,
     prompt: 'Which option completes the pattern?',
     type: 'matrix',
     grid: [
@@ -1052,7 +1061,7 @@ const QUESTIONS = [
 
   // M14: AND/intersection logic (col3 = shapes in BOTH col1 and col2)
   {
-    category: 'Matrix Reasoning', difficulty: 5,
+    category: 'Matrix Reasoning', difficulty: 4,
     prompt: 'Which option completes the pattern?',
     type: 'matrix',
     grid: [
@@ -1073,7 +1082,7 @@ const QUESTIONS = [
 
   // M15: Triple rule - outer shape by row, inner shape by col, outer fill rotates
   {
-    category: 'Matrix Reasoning', difficulty: 5,
+    category: 'Matrix Reasoning', difficulty: 4,
     prompt: 'Which option completes the pattern?',
     type: 'matrix',
     grid: [
@@ -1121,7 +1130,7 @@ const QUESTIONS = [
 
   // PS2: Shape cycling circle->square->triangle
   {
-    category: 'Pattern Sequences', difficulty: 3,
+    category: 'Pattern Sequences', difficulty: 2,
     prompt: 'What comes next in the sequence?',
     type: 'sequence',
     sequence: [
@@ -1145,7 +1154,7 @@ const QUESTIONS = [
 
   // PS3: Fill changing + shape alternating
   {
-    category: 'Pattern Sequences', difficulty: 3,
+    category: 'Pattern Sequences', difficulty: 2,
     prompt: 'What comes next in the sequence?',
     type: 'sequence',
     sequence: [
@@ -1169,7 +1178,7 @@ const QUESTIONS = [
 
   // PS4: Rotation + shape change
   {
-    category: 'Pattern Sequences', difficulty: 3,
+    category: 'Pattern Sequences', difficulty: 2,
     prompt: 'What comes next in the sequence?',
     type: 'sequence',
     sequence: [
@@ -1213,27 +1222,27 @@ const QUESTIONS = [
     correct: 1,
   },
 
-  // PS6: Complex dual transformation
+  // PS6: Position rotation + paired shape progression + fill alternation
   {
-    category: 'Pattern Sequences', difficulty: 5,
+    category: 'Pattern Sequences', difficulty: 4,
     prompt: 'What comes next in the sequence?',
     type: 'sequence',
     sequence: [
       [{type:'circle',size:24,fill:'none'},{type:'dot',size:6,x:45,y:25}],
-      [{type:'circle',size:24,fill:'none'},{type:'dot',size:6,x:65,y:45}],
-      [{type:'circle',size:24,fill:'none'},{type:'dot',size:6,x:45,y:65}],
-      [{type:'circle',size:24,fill:'none'},{type:'dot',size:6,x:25,y:45}],
+      [{type:'circle',size:24,fill:'solid'},{type:'dot',size:6,x:65,y:45}],
+      [{type:'square',size:22,fill:'none'},{type:'dot',size:6,x:45,y:65}],
+      [{type:'square',size:22,fill:'solid'},{type:'dot',size:6,x:25,y:45}],
       null,
     ],
     options: [
-      [{type:'circle',size:24,fill:'solid'},{type:'dot',size:6,x:45,y:25}],
-      [{type:'circle',size:24,fill:'none'},{type:'dot',size:6,x:65,y:45}],
-      [{type:'circle',size:24,fill:'none'},{type:'dot',size:6,x:45,y:45}],
-      [{type:'circle',size:24,fill:'none'},{type:'dot',size:6,x:25,y:25}],
+      [{type:'triangle',size:22,fill:'none'},{type:'dot',size:6,x:45,y:25}],
+      [{type:'triangle',size:22,fill:'solid'},{type:'dot',size:6,x:45,y:25}],
+      [{type:'triangle',size:22,fill:'none'},{type:'dot',size:6,x:65,y:45}],
       [{type:'circle',size:24,fill:'none'},{type:'dot',size:6,x:45,y:25}],
-      [{type:'square',size:24,fill:'none'},{type:'dot',size:6,x:45,y:25}],
+      [{type:'triangle',size:22,fill:'solid'},{type:'dot',size:6,x:25,y:45}],
+      [{type:'square',size:22,fill:'none'},{type:'dot',size:6,x:45,y:25}],
     ],
-    correct: 4,
+    correct: 0,
   },
 
   // ==========================================
@@ -1260,9 +1269,9 @@ const QUESTIONS = [
     category: 'Number Sequences', difficulty: 3,
     prompt: 'What number comes next in the sequence?',
     type: 'text',
-    question: '1, 4, 9, 16, 25, ?',
-    options: ['30', '36', '34', '40', '49'],
-    correct: 1,
+    question: '2, 6, 15, 31, 56, ?',
+    options: ['82', '86', '90', '92', '96'],
+    correct: 3,
   },
   {
     category: 'Number Sequences', difficulty: 3,
@@ -1276,12 +1285,12 @@ const QUESTIONS = [
     category: 'Number Sequences', difficulty: 4,
     prompt: 'What number comes next in the sequence?',
     type: 'text',
-    question: '1, 1, 2, 3, 5, 8, ?',
-    options: ['10', '13', '11', '15', '21'],
-    correct: 1,
+    question: '4, 7, 13, 25, 49, ?',
+    options: ['89', '93', '95', '97', '99'],
+    correct: 3,
   },
   {
-    category: 'Number Sequences', difficulty: 3,
+    category: 'Number Sequences', difficulty: 2,
     prompt: 'What number comes next in the sequence?',
     type: 'text',
     question: '3, 5, 9, 15, 23, ?',
@@ -1292,12 +1301,12 @@ const QUESTIONS = [
     category: 'Number Sequences', difficulty: 4,
     prompt: 'What number comes next in the sequence?',
     type: 'text',
-    question: '1, 2, 6, 24, 120, ?',
-    options: ['240', '360', '480', '620', '720'],
-    correct: 4,
+    question: '1, 2, 5, 14, 41, ?',
+    options: ['113', '118', '121', '122', '126'],
+    correct: 3,
   },
   {
-    category: 'Number Sequences', difficulty: 5,
+    category: 'Number Sequences', difficulty: 4,
     prompt: 'What number comes next in the sequence?',
     type: 'text',
     question: '0, 1, 1, 2, 4, 7, 13, ?',
@@ -1327,46 +1336,46 @@ const QUESTIONS = [
     category: 'Logical Reasoning', difficulty: 3,
     prompt: 'Select the logically valid conclusion:',
     type: 'text',
-    question: 'If it rains, then the ground gets wet. The ground is wet. Which conclusion is valid?',
+    question: 'If the server is overloaded, response time increases. If response time increases, alerts are triggered. No alerts were triggered. Which must be true?',
     options: [
-      'It definitely rained',
-      'It did not rain',
-      'The ground is always wet',
-      'It may or may not have rained',
-      'Rain is the only cause of wet ground',
+      'The server was overloaded',
+      'Response time increased briefly',
+      'Response time did not increase',
+      'Alerts are unreliable',
+      'Cannot be determined',
     ],
-    correct: 3,
+    correct: 2,
   },
   {
     category: 'Logical Reasoning', difficulty: 3,
     prompt: 'Select the logically valid conclusion:',
     type: 'text',
-    question: 'All A are B. No B are C. What must be true?',
+    question: 'All red widgets are metal. Some metal widgets are calibrated. No calibrated widgets are disposable. Which conclusion must be true?',
     options: [
-      'All A are C',
-      'Some A are C',
-      'No A are C',
-      'Some C are A',
+      'Some red widgets are calibrated',
+      'No red widgets are disposable',
+      'Some metal widgets are not disposable',
+      'All metal widgets are red',
+      'No disposable widgets are metal',
+    ],
+    correct: 2,
+  },
+  {
+    category: 'Logical Reasoning', difficulty: 4,
+    prompt: 'Solve the following:',
+    type: 'text',
+    question: 'Exactly one of A and B is true. If A is true, then C is true. If B is true, then D is true. D is false. What must be true?',
+    options: [
+      'Only A',
+      'Only C',
+      'Both A and C',
+      'B and D',
       'Cannot be determined',
     ],
     correct: 2,
   },
   {
     category: 'Logical Reasoning', difficulty: 3,
-    prompt: 'Solve the following:',
-    type: 'text',
-    question: 'If P, then Q. If Q, then R. P is true. What must be true?',
-    options: [
-      'Only Q',
-      'Only R',
-      'Both Q and R',
-      'Neither Q nor R',
-      'Cannot be determined',
-    ],
-    correct: 2,
-  },
-  {
-    category: 'Logical Reasoning', difficulty: 4,
     prompt: 'Solve the following:',
     type: 'text',
     question: 'A is taller than B. C is shorter than D. B is taller than D. E is shorter than C. Who is the shortest?',
@@ -1380,33 +1389,65 @@ const QUESTIONS = [
     correct: 4,
   },
   {
-    category: 'Logical Reasoning', difficulty: 5,
+    category: 'Logical Reasoning', difficulty: 4,
     prompt: 'Solve the following:',
     type: 'text',
-    question: 'Three boxes are labeled "Apples", "Oranges", and "Mixed". ALL labels are incorrect. You draw one fruit from the box labeled "Mixed" and get an apple. What does the box labeled "Oranges" actually contain?',
+    question: 'Six students F, G, H, J, K, and L sit in a row. G sits somewhere left of H. J sits immediately right of F. K is not at an end. L is not next to H. H is not at an end. Which arrangement is possible?',
     options: [
-      'Only apples',
-      'Only oranges',
-      'Both apples and oranges (mixed)',
-      'The box is empty',
-      'Cannot be determined',
+      'G, F, J, H, K, L',
+      'K, G, F, J, H, L',
+      'G, F, J, K, L, H',
+      'L, G, F, J, H, K',
+      'H, G, F, J, K, L',
     ],
-    correct: 2,
+    correct: 0,
   },
 
 ];
+
+function deepCloneQuestion(question) {
+  return JSON.parse(JSON.stringify(question));
+}
+
+function shuffleArray(items) {
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+  return items;
+}
+
+function prepareQuestions() {
+  return QUESTION_BANK.map(question => {
+    const prepared = deepCloneQuestion(question);
+    const options = prepared.options.map((option, index) => ({
+      option,
+      isCorrect: index === question.correct,
+    }));
+    shuffleArray(options);
+    prepared.options = options.map(entry => entry.option);
+    prepared.correct = options.findIndex(entry => entry.isCorrect);
+    return prepared;
+  });
+}
 
 // ============================================
 // TEST ENGINE
 // ============================================
 let currentQuestion = 0;
-let answers = new Array(QUESTIONS.length).fill(null);
-let visited = new Set([0]); // track which questions have been seen
+let questions = [];
+let answers = [];
+let visited = new Set(); // track which questions have been seen
 let timeLeft = 25 * 60; // 25 minutes in seconds
 let timerInterval = null;
 let testStarted = false;
 
 function startTest() {
+  questions = prepareQuestions();
+  answers = new Array(questions.length).fill(null);
+  visited = new Set([0]);
+  currentQuestion = 0;
+  timeLeft = 25 * 60;
   document.getElementById('intro-screen').classList.remove('active');
   document.getElementById('test-screen').classList.add('active');
   testStarted = true;
@@ -1438,7 +1479,7 @@ function buildDots() {
   ['question-dots', 'question-dots-scroll'].forEach(id => {
     const container = document.getElementById(id);
     container.innerHTML = '';
-    QUESTIONS.forEach((_, i) => {
+    questions.forEach((_, i) => {
       const dot = document.createElement('button');
       dot.className = 'q-dot' + (i === 0 ? ' current' : '');
       dot.textContent = i + 1;
@@ -1469,14 +1510,14 @@ function updateDots() {
 
 function renderQuestion() {
   visited.add(currentQuestion);
-  const q = QUESTIONS[currentQuestion];
+  const q = questions[currentQuestion];
   const content = document.getElementById('question-content');
   const optContainer = document.getElementById('options-container');
 
   document.getElementById('q-num').textContent = currentQuestion + 1;
-  document.getElementById('q-total').textContent = QUESTIONS.length;
+  document.getElementById('q-total').textContent = questions.length;
   document.getElementById('q-cat').textContent = q.category;
-  document.getElementById('progress-fill').style.width = ((currentQuestion + 1) / QUESTIONS.length * 100) + '%';
+  document.getElementById('progress-fill').style.width = ((currentQuestion + 1) / questions.length * 100) + '%';
 
   // Render question content
   if (q.type === 'matrix') {
@@ -1561,7 +1602,7 @@ function renderQuestion() {
 
   // Update nav
   document.getElementById('prev-btn').disabled = currentQuestion === 0;
-  document.getElementById('next-btn').textContent = currentQuestion === QUESTIONS.length - 1 ? 'Finish' : 'Next \u2192';
+  document.getElementById('next-btn').textContent = currentQuestion === questions.length - 1 ? 'Finish' : 'Next \u2192';
   document.getElementById('next-btn').classList.toggle('primary', true);
 
   updateDots();
@@ -1587,7 +1628,7 @@ function prevQuestion() {
 
 function nextQuestion() {
   if (!navGuard()) return;
-  if (currentQuestion < QUESTIONS.length - 1) {
+  if (currentQuestion < questions.length - 1) {
     currentQuestion++;
     renderQuestion();
   } else {
@@ -1652,7 +1693,7 @@ function calculateResults() {
   let maxWeightedScore = 0;
   let categoryScores = {};
 
-  QUESTIONS.forEach((q, i) => {
+  questions.forEach((q, i) => {
     const weight = q.difficulty;
     maxWeightedScore += weight;
     if (!categoryScores[q.category]) {
@@ -1670,31 +1711,24 @@ function calculateResults() {
 
   const pct = totalWeightedScore / maxWeightedScore;
 
-  // Scoring model:
-  // We model expected performance using difficulty-weighted scoring.
-  // Expected mean for IQ 100: ~48% of max weighted score
-  // Expected SD: ~18% of max weighted score
-  // This produces a reasonable range of IQ 75-145
+  // Heuristic internal scale:
+  // Weighted percentage is mapped onto an IQ-style range so runs are comparable
+  // within this project. This is not based on a validated normative sample.
   const expectedMean = 0.44;
   const expectedSD = 0.18;
   const z = (pct - expectedMean) / expectedSD;
 
-  // Clamp IQ to reasonable range
   let iq = Math.round(100 + 15 * z);
   iq = Math.max(75, Math.min(145, iq));
 
-  // Confidence interval (SEM ~8-10 points for online tests)
-  const sem = 9;
-  const iqLow = Math.max(75, iq - sem);
-  const iqHigh = Math.min(145, iq + sem);
-
-  // Percentile from z-score (approximation)
-  const percentile = Math.round(normalCDF(z) * 100);
+  const uncertainty = 10;
+  const iqLow = Math.max(75, iq - uncertainty);
+  const iqHigh = Math.min(145, iq + uncertainty);
 
   return {
-    iq, iqLow, iqHigh, percentile, z,
-    rawCorrect: answers.filter((a, i) => a === QUESTIONS[i].correct).length,
-    totalQuestions: QUESTIONS.length,
+    iq, iqLow, iqHigh,
+    rawCorrect: answers.filter((a, i) => a === questions[i].correct).length,
+    totalQuestions: questions.length,
     weightedScore: totalWeightedScore,
     maxWeighted: maxWeightedScore,
     pct,
@@ -1702,31 +1736,14 @@ function calculateResults() {
   };
 }
 
-// Standard normal CDF approximation (Abramowitz and Stegun)
-function normalCDF(x) {
-  const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741;
-  const a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
-  const sign = x < 0 ? -1 : 1;
-  x = Math.abs(x) / Math.SQRT2;
-  const t = 1.0 / (1.0 + p * x);
-  const y = 1.0 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
-  return 0.5 * (1.0 + sign * y);
-}
-
-function getIQClassification(iq) {
-  if (iq >= 145) return 'Exceptionally Gifted';
-  if (iq >= 130) return 'Very Superior';
-  if (iq >= 120) return 'Superior';
-  if (iq >= 110) return 'High Average';
-  if (iq >= 90) return 'Average';
-  if (iq >= 80) return 'Low Average';
-  if (iq >= 70) return 'Borderline';
-  return 'Below Average';
+function formatReviewAnswer(q, idx) {
+  if (q.type === 'text') return q.options[idx];
+  const label = `Option ${String.fromCharCode(65 + idx)}`;
+  return `<div class="review-answer"><span class="review-option-label">${label}</span>${renderCellSvg(q.options[idx], 44).outerHTML}</div>`;
 }
 
 function displayResults(r) {
   const container = document.getElementById('results-content');
-  const classification = getIQClassification(r.iq);
   const catColors = {
     'Matrix Reasoning': '#3d52a0',
     'Pattern Sequences': '#7091e6',
@@ -1746,32 +1763,26 @@ function displayResults(r) {
       </div>`;
   });
 
-  // Build bell curve SVG
-  const bellCurve = buildBellCurve(r.iq);
-
   // Detailed results table
   let tableRows = '';
-  QUESTIONS.forEach((q, i) => {
+  questions.forEach((q, i) => {
     const isCorrect = answers[i] === q.correct;
-    const userAnswer = answers[i] !== null ? (q.type === 'text' ? q.options[answers[i]] : `Option ${String.fromCharCode(65 + answers[i])}`) : 'No answer';
-    const correctAnswer = q.type === 'text' ? q.options[q.correct] : `Option ${String.fromCharCode(65 + q.correct)}`;
+    const userAnswer = answers[i] !== null ? formatReviewAnswer(q, answers[i]) : '<span class="wrong-mark">No answer</span>';
+    const correctAnswer = formatReviewAnswer(q, q.correct);
     tableRows += `<tr>
       <td>${i + 1}</td>
       <td>${q.category}</td>
       <td>${'&#9733;'.repeat(q.difficulty)}</td>
       <td>${isCorrect ? '<span class="correct-mark">&#10003;</span>' : '<span class="wrong-mark">&#10007;</span>'}</td>
-      <td>${userAnswer}${!isCorrect && answers[i] !== null ? `<br><small style="color:var(--success)">Correct: ${correctAnswer}</small>` : ''}</td>
+      <td>${userAnswer}${!isCorrect ? `<div class="review-correct"><small style="color:var(--success)">Correct:</small>${correctAnswer}</div>` : ''}</td>
     </tr>`;
   });
 
   container.innerHTML = `
-    <div class="iq-label">Your Estimated IQ Score</div>
+    <div class="iq-label">Informal IQ-style estimate</div>
     <div class="iq-score">${r.iq}</div>
-    <div class="iq-range">95% Confidence Interval: ${r.iqLow} &ndash; ${r.iqHigh}</div>
-    <div class="iq-percentile">${classification} &mdash; ${r.percentile}${getOrdinal(r.percentile)} Percentile</div>
-    ${r.percentile >= 98 ? '<div style="margin-top:10px;padding:8px 16px;background:#e8f5e9;color:#2e7d32;border-radius:8px;font-weight:600;display:inline-block;">Exceptional — Top 2%</div>' : ''}
-
-    <div class="bell-curve-container">${bellCurve}</div>
+    <div class="iq-range">Heuristic range on this test's internal scale: ${r.iqLow} &ndash; ${r.iqHigh}</div>
+    <div class="iq-percentile">For practice only &mdash; not a standardized percentile or clinical score</div>
 
     <div style="text-align:left;margin:20px 0;">
       <strong>Raw Score:</strong> ${r.rawCorrect}/${r.totalQuestions} (${Math.round(r.rawCorrect/r.totalQuestions*100)}%)
@@ -1792,7 +1803,7 @@ function displayResults(r) {
     </div>
 
     <div class="disclaimer" style="margin-top:24px;">
-      <strong>Important:</strong> This is an educational estimate. A clinically accurate IQ score requires a professionally administered test (e.g., WAIS-V, Stanford-Binet 5) with proper norming. This test uses difficulty-weighted z-score normalization based on established psychometric principles, but lacks a peer-reviewed normative sample required for clinical-grade accuracy. Online tests are subject to uncontrolled conditions, practice effects, and self-selection bias. Scores may not reflect your true cognitive ability. The confidence interval reflects the inherent measurement uncertainty of self-administered online assessments.
+      <strong>Important:</strong> This is an educational estimate. The scale above is derived from the weighted score on this fixed item set and is meant for rough self-comparison only. It is not a standardized IQ result, a Mensa qualifying score, or a clinically valid assessment.
     </div>
 
     <div style="text-align:center;margin-top:24px;">
@@ -1806,69 +1817,6 @@ function displayResults(r) {
       el.style.width = el.style.width; // trigger reflow
     });
   }, 100);
-}
-
-function getOrdinal(n) {
-  const s = ['th','st','nd','rd'];
-  const v = n % 100;
-  return s[(v - 20) % 10] || s[v] || s[0];
-}
-
-function buildBellCurve(iq) {
-  const w = 600, h = 200, padX = 40, padY = 30;
-  const plotW = w - 2 * padX, plotH = h - 2 * padY;
-
-  // Generate bell curve points
-  let pathPoints = [];
-  for (let i = 0; i <= 100; i++) {
-    const x = padX + (i / 100) * plotW;
-    const iqVal = 55 + (i / 100) * 105; // IQ 55 to 160
-    const z = (iqVal - 100) / 15;
-    const y = padY + plotH - plotH * Math.exp(-0.5 * z * z) * 0.95;
-    pathPoints.push(`${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`);
-  }
-
-  // Fill area under curve
-  let fillPoints = [...pathPoints];
-  fillPoints.push(`L${(padX + plotW).toFixed(1)},${(padY + plotH).toFixed(1)}`);
-  fillPoints.push(`L${padX.toFixed(1)},${(padY + plotH).toFixed(1)}Z`);
-
-  // User's position
-  const userPct = Math.max(0, Math.min(1, (iq - 55) / 105));
-  const userX = padX + userPct * plotW;
-  const userZ = (iq - 100) / 15;
-  const userY = padY + plotH - plotH * Math.exp(-0.5 * userZ * userZ) * 0.95;
-
-  // IQ markers
-  const markers = [70, 85, 100, 115, 130, 145];
-
-  let markersSVG = markers.map(m => {
-    const mx = padX + ((m - 55) / 105) * plotW;
-    return `<line x1="${mx}" y1="${padY + plotH}" x2="${mx}" y2="${padY + plotH + 6}" stroke="#999" stroke-width="1"/>
-      <text x="${mx}" y="${padY + plotH + 20}" text-anchor="middle" font-size="11" fill="#666">${m}</text>`;
-  }).join('');
-
-  // SD labels
-  const sdLabels = [
-    { iq: 70, label: '-2 SD' }, { iq: 85, label: '-1 SD' }, { iq: 100, label: 'Mean' },
-    { iq: 115, label: '+1 SD' }, { iq: 130, label: '+2 SD' }, { iq: 145, label: '+3 SD' }
-  ];
-  let sdSVG = sdLabels.map(s => {
-    const sx = padX + ((s.iq - 55) / 105) * plotW;
-    return `<text x="${sx}" y="${padY - 8}" text-anchor="middle" font-size="9" fill="#999">${s.label}</text>`;
-  }).join('');
-
-  return `<svg viewBox="0 0 ${w} ${h + 10}" style="max-width:100%;">
-    <path d="${fillPoints.join('')}" fill="#eef1fb" stroke="none"/>
-    <path d="${pathPoints.join('')}" fill="none" stroke="#3d52a0" stroke-width="2.5"/>
-    <line x1="${padX}" y1="${padY + plotH}" x2="${padX + plotW}" y2="${padY + plotH}" stroke="#ccc" stroke-width="1"/>
-    ${markersSVG}
-    ${sdSVG}
-    <line x1="${userX}" y1="${userY}" x2="${userX}" y2="${padY + plotH}" stroke="#e74c3c" stroke-width="2" stroke-dasharray="4,3"/>
-    <circle cx="${userX}" cy="${userY}" r="5" fill="#e74c3c" stroke="white" stroke-width="2"/>
-    <text x="${userX}" y="${userY - 12}" text-anchor="middle" font-size="12" font-weight="700" fill="#e74c3c">IQ ${iq}</text>
-    <text x="${w/2}" y="${h + 6}" text-anchor="middle" font-size="11" fill="#888">IQ Score (Standard Deviation = 15)</text>
-  </svg>`;
 }
 
 // Touch swipe navigation for mobile
@@ -1898,7 +1846,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight') nextQuestion();
   if (e.key >= '1' && e.key <= '6') {
     const idx = parseInt(e.key) - 1;
-    if (idx < QUESTIONS[currentQuestion].options.length) selectAnswer(idx);
+    if (idx < questions[currentQuestion].options.length) selectAnswer(idx);
   }
   if (e.key === 'a' || e.key === 'A') selectAnswer(0);
   if (e.key === 'b' || e.key === 'B') selectAnswer(1);

@@ -4,7 +4,7 @@
 
 # Cognitive Assessment Test
 
-A free, open-source IQ estimation tool built as a single HTML file. No server, no tracking, no sign-up — just open it in a browser and go.
+A free, open-source reasoning challenge built as a single HTML file. No server, no tracking, no sign-up — just open it in a browser and go.
 
 **[Take the test](https://8tp.github.io/iq-test/)** (GitHub Pages)
 
@@ -12,7 +12,7 @@ A free, open-source IQ estimation tool built as a single HTML file. No server, n
 
 ## Overview
 
-This test measures general cognitive ability (g-factor) across four domains using 35 timed questions. It's modeled after established psychometric assessments like Raven's Progressive Matrices, with difficulty-weighted scoring and z-score normalization to estimate an IQ range.
+This test samples several reasoning domains across 35 timed questions. It is inspired by IQ-style puzzle formats such as visual matrices and sequence problems, but it is not a professionally normed assessment.
 
 <p align="center">
   <img src="assets/categories.svg" alt="Question Categories" width="100%"/>
@@ -25,7 +25,7 @@ This test measures general cognitive ability (g-factor) across four domains usin
 | **Number Sequences** | 8 | Recognize numerical patterns (increasing differences, multiplicative, polynomial) |
 | **Logical Reasoning** | 6 | Syllogisms, conditional logic, ordering, and constraint satisfaction |
 
-Questions progress from difficulty 2 (moderate) to difficulty 5 (very hard). There are no "freebie" questions — even the easiest require identifying at least two simultaneous rules.
+Questions are grouped by category and span difficulty 2 (moderate) to difficulty 5 (very hard). There are no "freebie" questions — even the easiest require identifying at least two simultaneous rules.
 
 ## Scoring
 
@@ -33,13 +33,12 @@ Questions progress from difficulty 2 (moderate) to difficulty 5 (very hard). The
   <img src="assets/scoring.svg" alt="Scoring Model" width="80%"/>
 </p>
 
-Scores are calculated using **difficulty-weighted z-score normalization**:
+Results are calculated using a **difficulty-weighted heuristic scale**:
 
 1. Each correct answer earns points equal to its difficulty level (2–5)
 2. The weighted score is converted to a percentage of the maximum possible
-3. A z-score is computed against expected population parameters (mean = 0.44, SD = 0.18)
-4. The z-score maps to an IQ scale (mean 100, SD 15), clamped to 75–145
-5. A 95% confidence interval (±9 points) reflects the inherent uncertainty of self-administered tests
+3. That percentage is mapped onto an internal IQ-style scale so repeated runs are comparable within this project
+4. A rough uncertainty band is shown as a caution, not as a clinical confidence interval
 
 ## Features
 
@@ -47,9 +46,9 @@ Scores are calculated using **difficulty-weighted z-score normalization**:
 - **Fully offline** — works without an internet connection once loaded
 - **Mobile responsive** — optimized for phones with touch-friendly controls and horizontally scrollable question navigation
 - **SVG rendering** — all visual questions are rendered as crisp, scalable vector graphics
-- **Anti-pattern safeguards** — answer positions are randomized, distractors are psychometrically designed to each violate exactly one rule
+- **Anti-pattern safeguards** — answer positions are randomized on each run, and distractors are designed to each violate a specific rule
 - **Timed** — 25-minute limit with visual countdown and auto-submit
-- **Detailed results** — bell curve visualization, per-category breakdowns, question-by-question review with correct answers shown
+- **Detailed results** — per-category breakdowns and question-by-question review with the correct answer shown
 
 ## Technical Details
 
@@ -76,7 +75,7 @@ python3 -m http.server 8000
 
 ## Disclaimer
 
-This is an informal educational tool. It is **not** a substitute for a professionally administered IQ test (e.g., WAIS-V, Stanford-Binet 5). Online tests lack controlled testing conditions, standardized normative samples, and clinical oversight. Results should be interpreted as a rough estimate, not a diagnosis.
+This is an informal educational tool. It is **not** a substitute for a professionally administered IQ test or a Mensa admission result. Online tests lack controlled testing conditions, standardized normative samples, and clinical oversight. Results should be interpreted as practice feedback, not a diagnosis.
 
 ## License
 
